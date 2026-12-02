@@ -1,0 +1,51 @@
+[package]
+autotests = false
+name = "gpui-stack-app"
+description = "The GPUI Stack window: a small notes app built on GPUI and gpui-kit"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "gpui-stack"
+path = "src/main.rs"
+
+[features]
+# Test seams: the control registry (src/qa) and the core's disk faults. Only dev-dependencies turn it on
+# (`test_support_test_only`), so a shipped window never has them.
+test-support = ["gpui-stack-core/test-hooks", "gpui-kit/test-support"]
+
+[dependencies]
+gpui-stack-core.workspace = true
+gpui-kit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-channel.workspace = true
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+gpui-stack-app = { path = ".", features = ["test-support"] }
+gpui-stack-core.workspace = true
+image.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+tempfile.workspace = true
+toml.workspace = true
+
+# Released by dist (dist-workspace.toml) despite publish = false.
+[package.metadata.dist]
+dist = true
+
+[[test]]
+name = "it"
+path = "tests/it.rs"
+
+# Its own binary on purpose: it starts the real platform's renderer, which the other tests never do.
+[[test]]
+name = "smoke"
+path = "tests/smoke.rs"
