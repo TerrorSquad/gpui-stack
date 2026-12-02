@@ -95,7 +95,7 @@ impl Shot {
             self.cx.run_until_parked();
             self.cx
                 .update_window(self.window, |_, w, cx| {
-                    gpui_kit::test::TestWindowExt::render_frame(w, cx)
+                    gpui_kit::test::TestWindowExt::render_frame(w, cx);
                 })
                 .unwrap();
         }

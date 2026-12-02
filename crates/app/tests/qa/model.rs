@@ -24,6 +24,9 @@ struct Model {
 impl Model {
     fn change(&mut self, delta: isize) {
         self.count = self.count.saturating_add_signed(delta);
+        if self.done.len() == gpui_stack_app::undo::DEPTH {
+            self.done.remove(0);
+        }
         self.done.push(-delta);
         self.undone.clear();
     }
@@ -68,11 +71,7 @@ fn window_follows_the_model(cx: &mut TestAppContext) {
             frames(wcx);
             let (count, depth) = wcx.update(|_, cx| (view.read(cx).notes.notes.len(), view.read(cx).undo.depth()));
             assert_eq!(count, model.count, "seed {seed} step {step} op {op}: {model:?}");
-            assert_eq!(
-                depth,
-                (model.done.len().min(gpui_stack_app::undo::DEPTH), model.undone.len()),
-                "seed {seed} step {step}"
-            );
+            assert_eq!(depth, (model.done.len(), model.undone.len()), "seed {seed} step {step}");
         }
     }
 }
