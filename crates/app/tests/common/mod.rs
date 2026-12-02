@@ -2,7 +2,7 @@
 
 // not `use gpui_kit::*`: its `test` macro would shadow `#[test]` and recurse
 use gpui_kit::test::TestWindowExt as _;
-use gpui_kit::{Entity, TestAppContext, VisualTestContext};
+use gpui_kit::{AppContext as _, Entity, TestAppContext, VisualTestContext};
 use gpui_stack_app::app::{Env, GpuiStackApp};
 use std::path::Path;
 use std::sync::Arc;
@@ -20,11 +20,17 @@ pub fn start<'a>(cx: &'a mut TestAppContext, data: &Path) -> (Entity<GpuiStackAp
         gpui_stack_app::app::bind_keys(cx);
     });
     let env = env(data);
-    let (view, cx) = cx.add_window_view(|window, cx| {
-        let app = GpuiStackApp::new(&env, window, cx);
-        gpui_kit::Focusable::focus_handle(&app, cx).focus(window, cx);
-        app
+    // inside gpui-kit's Root, as `main` opens it (Root moves focus on Tab and hosts overlays)
+    let built = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let slot = built.clone();
+    let (_, cx) = cx.add_window_view(move |window, cx| {
+        let app = cx.new(|cx| GpuiStackApp::new(&env, window, cx));
+        let focus = gpui_kit::Focusable::focus_handle(app.read(cx), cx);
+        focus.focus(window, cx);
+        *slot.borrow_mut() = Some(app.clone());
+        gpui_kit::base::Root::new(app, window, cx)
     });
+    let view = built.borrow_mut().take().unwrap();
     frames(cx);
     (view, cx)
 }
@@ -45,6 +51,11 @@ pub fn click(cx: &mut VisualTestContext, id: impl Into<gpui_kit::ElementId>) {
         window.click(id, cx);
     });
     frames(cx);
+}
+
+/// Whether `id` was drawn in the last frame where a click can reach it.
+pub fn clickable(cx: &mut VisualTestContext, id: &gpui_kit::ElementId) -> bool {
+    cx.update(|window, _| window.try_find(id.clone()).is_some_and(|e| e.visible()))
 }
 
 /// A key with the platform's command modifier: `cmd` on macOS, `ctrl` elsewhere (the table's `secondary`).

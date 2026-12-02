@@ -248,6 +248,10 @@ impl GpuiStackApp {
 
     /// The fields show the open note as stored (after a select, an undo or a redo).
     fn refresh_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // with no note open the editor goes, and a field focused in it would leave keys reaching nothing
+        if self.selected.is_none() {
+            self.focus.focus(window, cx);
+        }
         let note = self.selected.and_then(|id| self.notes.get(id)).cloned();
         let (title, body) = note.map_or_else(Default::default, |n| (n.title, n.body));
         self.title.update(cx, |s, cx| s.set_value(title, window, cx));
@@ -661,7 +665,7 @@ impl Render for GpuiStackApp {
                                 .child(p),
                         )
                     })
-                    .child(content)
+                    .child(div().flex().flex_col().flex_1().min_h_0().child(content))
                     .when_some(self.toast.clone(), |d, t| d.child(chrome::toast(t, cx))),
             )
             .children(palette)

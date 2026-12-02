@@ -64,7 +64,7 @@ fn crawl_every_control(cx: &mut TestAppContext) {
         {
             let d = tempfile::tempdir().unwrap();
             let (view, wcx) = open_at(cx, d.path(), route);
-            if wcx.update(|window, _| gpui_kit::test::TestWindowExt::try_find(window, c.id.clone()).is_none()) {
+            if !crate::common::clickable(wcx, &c.id) {
                 continue;
             }
             click(wcx, c.id.clone());
@@ -90,21 +90,24 @@ fn crawl_every_control(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn crawl_every_action(cx: &mut TestAppContext) {
     for route in routes() {
+        // one window per route: each action runs from the route, then the window goes back there
+        let d = tempfile::tempdir().unwrap();
+        let (view, wcx) = open_at(cx, d.path(), route);
         for def in ACTIONS.iter().filter(|d| !NEVER_RUN.iter().any(|(id, _)| *id == d.id)) {
-            let d = tempfile::tempdir().unwrap();
-            let (view, wcx) = open_at(cx, d.path(), route);
             let before = wcx.update(|_, cx| view.read(cx).notes.notes.clone());
             let depth = wcx.update(|_, cx| view.read(cx).undo.depth().0);
             wcx.update(|window, cx| actions::run(def.id, window, cx));
             frames(wcx);
+            dispatch(wcx, actions::Back);
             // a change to the notes undoes back to where it was
             let changed = wcx.update(|_, cx| view.read(cx).undo.depth().0 > depth);
             if changed && def.id != "edit.redo" {
-                dispatch(wcx, actions::Back);
                 dispatch(wcx, actions::Undo);
                 let after = wcx.update(|_, cx| view.read(cx).notes.notes.clone());
                 assert_eq!(after, before, "{} on {route:?} didn't undo", def.id);
             }
+            wcx.update(|window, cx| view.update(cx, |app, cx| app.go(route, window, cx)));
+            frames(wcx);
         }
     }
 }

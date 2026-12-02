@@ -57,12 +57,12 @@ fn run_step(cx: &mut VisualTestContext, step: &Step) {
                 .collect();
             if let Some(c) = clickable.get(n % clickable.len().max(1)) {
                 let id = c.id.clone();
-                cx.update(|window, cx| {
-                    use gpui_kit::test::TestWindowExt as _;
-                    if window.try_find(id.clone()).is_some() {
+                if crate::common::clickable(cx, &id) {
+                    cx.update(|window, cx| {
+                        use gpui_kit::test::TestWindowExt as _;
                         window.click(id, cx);
-                    }
-                });
+                    });
+                }
             }
         }
     }

@@ -17,7 +17,8 @@ fn every_key_parses_and_no_key_is_bound_twice() {
     for d in ACTIONS {
         KeyBindingContextPredicate::parse(d.context).unwrap();
         for k in d.keys {
-            Keystroke::parse(k).unwrap_or_else(|_| panic!("{}: {k} doesn't parse", d.id));
+            Keystroke::parse_with_os(k, gpui_kit::OperatingSystem::Mac)
+                .unwrap_or_else(|_| panic!("{}: {k} doesn't parse", d.id));
             assert!(seen.insert((*k, d.context)), "{k} is bound twice in {}", d.context);
         }
     }

@@ -17,6 +17,3 @@ path = "src/main.rs"
 [dependencies]
 gpui-stack-core.workspace = true
 serde_json.workspace = true
-
-[dev-dependencies]
-tempfile.workspace = true
