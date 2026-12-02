@@ -1,0 +1,45 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# No incremental state to keep between runs, and no debug info: CI only builds and runs the tests once.
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # GPUI's build needs fontconfig and xcb/xkbcommon headers; lavapipe renders the screenshot test headless.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers
+      # Rust and the cargo tools come from mise.toml, so CI and every machine use the same versions.
+      - uses: jdx/mise-action@v2
+      # Only main saves the cache; other branches restore main's, which keeps the total under the 10 GB limit.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo fmt --check
+      - run: taplo fmt --check
+      - run: typos
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo machete
+      - run: cargo deny check
+      - run: cargo nextest run --workspace --no-tests=pass --profile ci
+      # A screen that no longer matches tests/screens/linux/: its shot and <name>.diff.png (changes in red).
+      - if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screens
+          path: target/smoke/
