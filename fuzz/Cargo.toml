@@ -1,0 +1,28 @@
+# Fuzz targets (cargo-fuzz, nightly): `mise run fuzz -- <target> [seconds]`. Outside the workspace so ordinary
+# builds never need nightly. A crash's minimised input goes into seeds/<target>/ with its fix.
+[package]
+name = "gpui-stack-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+gpui-stack-core = { path = "../crates/core" }
+serde_json = "1"
+
+[[bin]]
+name = "notes_search"
+path = "fuzz_targets/notes_search.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "notes_json"
+path = "fuzz_targets/notes_json.rs"
+test = false
+doc = false
