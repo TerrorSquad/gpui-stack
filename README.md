@@ -1,0 +1,63 @@
+# GPUI Stack
+
+A batteries-included starting point for a native desktop app in Rust: [GPUI](https://www.gpui.rs) through
+[gpui-kit](https://github.com/longbridge/gpui-kit), on Linux and macOS. Distilled from a real app, with the
+pieces every app needs wired up and tested. One small example feature (`notes`) shows the pattern to copy for your
+own domain.
+
+> **Using this as a template?** Click **"Use this template"** on GitHub, then follow [`SETUP.md`](SETUP.md): one
+> rename command and it's yours.
+
+## What's included
+
+- **Workspace**: `crates/core` (headless, no GPUI: domain, edits, files), `crates/app` (the window),
+  `crates/cli` (the same data from a terminal). `unsafe` forbidden, pedantic clippy, line-tables-only debug info
+  so GPUI's builds stay small.
+- **Action registry**: every action is one table row (id, label, sentence, keys, icon). Key bindings, the menu
+  bar, toolbar buttons with the bound key in their tooltip, the command palette and Help's cheat-sheet all read
+  it. Key overrides per action in `prefs.json`.
+- **Command palette**: `⌘K` / `Ctrl+K`, ranked, lists only what works where you are.
+- **Undo and redo**: every change is an `Edit` whose apply returns its inverse, through one `apply_edit`.
+- **Look**: light and dark themes from one `theme.json`, ten accents (text on each held at WCAG AA), text size,
+  whole-window zoom (`⌘=`, `⌘-`, `⌘0`), following the system's appearance.
+- **Help as data**: topics with `{key:<action>}` filled with the keys bound now, a cheat-sheet, What's new.
+- **Settings** with Appearance, Keys and About; `prefs.json` keeps keys it doesn't know.
+- **Files**: atomic JSON writes through one layer (`fsio`) that tests can fault: full disk, I/O error, slow disk.
+- **Desktop integration**: one running app per user (a Unix socket hand-off), a `gpui-stack://` URL scheme,
+  `--install-desktop` (Linux) and `--install-app` (macOS), an update check that ships switched off.
+- **Testing**: one integration binary per crate; offscreen screenshots of every screen, light and dark, against
+  approved PNGs; and QA tools over a control registry: a crawler, a seeded monkey with shrinking, a model test,
+  accessibility names and Tab, WCAG contrast over the theme, reachability, a copy lint and click budgets. Fuzz
+  targets on cargo-fuzz.
+- **DX**: pinned toolchain and tools in `mise.toml`, sccache, `mise run check` that skips tests on an unchanged
+  tree, `mise run quick` for changed crates, git hooks, nextest profiles, cargo-deny, typos, taplo.
+- **CI and releases**: GitHub Actions on Linux and macOS, release-please, cargo-dist archives.
+- **Agent material**: `CLAUDE.md` with the house rules, `.claude/skills/` (gpui-kit, its design guides, app QA),
+  [`docs/adr/`](docs/adr/) and [`docs/lessons.md`](docs/lessons.md): GPUI pitfalls and upstream bugs with their
+  workarounds.
+
+## Quick start
+
+```sh
+gh repo create my-app --template TerrorSquad/gpui-stack --private --clone && cd my-app
+mise trust && mise install
+tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app
+mise run app
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `mise run app` | The window (release build) |
+| `mise run dev -- ls` | The CLI |
+| `mise run check` | Everything CI checks; skips the tests on a tree that already passed |
+| `mise run quick` | fmt, clippy and tests of what changed, and what depends on it |
+| `mise run screens` | The screenshot test in a native Linux container (`-- update` approves) |
+| `mise run monkey` | Long seeded monkey walks |
+| `mise run fuzz -- notes_search` | One fuzz target (nightly) |
+
+## Licence
+
+MIT OR Apache-2.0, at your option ([`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE)), so an app made
+from it can take any licence. The gpui-kit skills in `.claude/skills/` are Apache-2.0, from gpui-kit.
