@@ -1,0 +1,22 @@
+[package]
+name = "gpui-stack-cli"
+description = "GPUI Stack's command line: the same notes as the window, without one"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "gpui-stack-cli"
+path = "src/main.rs"
+
+[dependencies]
+gpui-stack-core.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
