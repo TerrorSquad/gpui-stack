@@ -49,6 +49,9 @@ that shows the fix.
   packaging on a real Linux machine.** Emulated amd64 builds (AppImage, Flatpak) took over an hour each on a Mac.
   `tools/smoke/linux.sh` uses no `--platform` flag, tags its image `<name>-$(uname -m)` and builds into
   `target/linux-$(uname -m)`.
+- **Don't inline a container image with a content-hashed tag.** One rebuilt the whole image on every `mise.toml`
+  edit and left about 20 GB of stale images. A real `tools/smoke/Dockerfile`, one fixed tag, built every run from
+  the layer cache, with only `mise.toml`'s `[tools]` table as the build context.
 - **macOS checks a freshly built executable on its first launch** (seconds for a GPUI binary). A test that times a
   launch (a hand-off within 2 s) must launch the binary once, untimed, first.
 - **Timing tests are load-sensitive**: a 2 s limit that is right in the product can fail on a machine saturated by

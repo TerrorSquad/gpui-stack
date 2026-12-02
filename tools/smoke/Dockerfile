@@ -1,0 +1,12 @@
+# The Linux smoke and screenshot image (tools/smoke/linux.sh): Ubuntu 24.04 as on CI, lavapipe for Vulkan. Xvfb tools are there for a real-window smoke if you add one.
+# Built at the host's own architecture, never emulated. Layers are cached: the apt layer changes only with this file,
+# the tools layer only with mise.toml's [tools] table (linux.sh passes just that table in as the build context).
+FROM ubuntu:24.04
+RUN apt-get update -qq && apt-get install -y -qq curl git build-essential pkg-config cmake libfontconfig-dev \
+    libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers \
+    xvfb xauth xdotool imagemagick python3 \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://mise.run | sh
+ENV PATH=/root/.local/bin:/root/.local/share/mise/shims:$PATH
+COPY mise.toml /tmp/mise/mise.toml
+RUN cd /tmp/mise && mise trust -q && mise install -q
