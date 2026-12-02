@@ -3168,7 +3168,7 @@ checksum = "f0de0aaa67d6974e0983f6d4ded918b73547db6cb82b61ac2de88576a45b0e81"
 
 [[package]]
 name = "gpui-stack-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-channel",
  "gpui-kit",
@@ -3184,7 +3184,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-stack-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-stack-core",
  "serde_json",
@@ -3192,7 +3192,7 @@ dependencies = [
 
 [[package]]
 name = "gpui-stack-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-channel",
  "gpui-stack-core",
