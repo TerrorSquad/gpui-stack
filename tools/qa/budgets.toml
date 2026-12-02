@@ -1,0 +1,14 @@
+# Click budgets: the most clicks and keys each user task may take (app tests/qa/budgets.rs). Raising one is a
+# reviewed diff with its reason beside it.
+
+[add-a-note]
+clicks = 0
+keys = 2 # the new-note key, then Enter after the title
+
+[find-a-note]
+clicks = 0
+keys = 1 # the search key; typing doesn't count
+
+[change-the-theme]
+clicks = 2 # Settings, then the theme
+keys = 0
