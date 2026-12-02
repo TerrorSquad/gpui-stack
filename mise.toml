@@ -1,0 +1,66 @@
+[tools]
+# The one place the Rust version is set: mise installs it through rustup, here and in CI.
+rust = { version = "1.100.1", components = "rustfmt,clippy" }
+# Prebuilt binaries, pinned: no compiling, and no dependence on whichever rustc is active when mise installs them.
+"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
+"aqua:EmbarkStudios/cargo-deny" = "0.22.2"
+"github:bnjbvr/cargo-machete" = "0.10.1"
+# Spelling (_typos.toml) and TOML formatting (.taplo.toml).
+"aqua:crate-ci/typos" = "1.52.2"
+"aqua:tamasfe/taplo" = "0.10.0"
+# Caches compiled crates across build folders (worktrees, `cargo clean`), keyed by their inputs.
+"aqua:mozilla/sccache" = "0.20.1"
+# Release builds and the Homebrew formula (dist-workspace.toml).
+cargo-dist = "0.34.0"
+
+[env]
+# sccache wraps rustc locally. Not under CI or the screenshot container: no cache survives there to reuse.
+RUSTC_WRAPPER = "{% if env.CI %}{% else %}sccache{% endif %}"
+
+[tasks.dev]
+description = "Run the CLI: mise run dev -- ls"
+run = "cargo run -p gpui-stack-cli --"
+
+[tasks.app]
+description = "Run the window (release build)"
+run = "cargo run -p gpui-stack-app --release --bin gpui-stack"
+
+[tasks.test]
+description = "Run the tests"
+run = "cargo nextest run --workspace --no-tests=pass"
+
+[tasks.smoke]
+description = "The offscreen screenshot test (tests/smoke.rs) on this machine; on a Mac it skips: use `mise run screens`"
+run = "cargo nextest run -p gpui-stack-app --test smoke --no-tests=pass"
+
+[tasks.screens]
+description = "tests/smoke.rs in a native Linux container, checked against tests/screens/linux/ (mise run screens -- update approves)"
+run = "tools/smoke/linux.sh"
+
+[tasks.monkey]
+description = "Long seeded monkey walks: MONKEY_WALKS=50 MONKEY_STEPS=2000 mise run monkey"
+run = "cargo nextest run -p gpui-stack-app --test it --profile monkey -E 'test(=qa::monkey::monkey_long)' --run-ignored only --no-capture"
+
+[tasks.fuzz]
+description = "One fuzz target on nightly (rustup's, never pinned here): mise run fuzz -- notes_search [seconds]"
+run = "tools/fuzz.sh"
+
+[tasks.rename]
+description = "Make the template yours: mise run rename -- \"My App\" my-app io.github.me.MyApp"
+run = "tools/rename.sh"
+
+[tasks.check]
+description = "Format checks, spelling, clippy, unused deps, licences, tests (skipped when this tree already passed; mise run check -- --force reruns them)"
+run = [
+  "cargo fmt --check",
+  "taplo fmt --check",
+  "typos",
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "cargo machete",
+  "cargo deny check",
+  "tools/check-tests.sh",
+]
+
+[tasks.quick]
+description = "While iterating: fmt, clippy and tests of the crates changed since HEAD (or: mise run quick -- -p gpui-stack-core)"
+run = "tools/quick.sh"

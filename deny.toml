@@ -1,0 +1,37 @@
+# cargo-deny: advisories, licences and duplicate crates (`mise run check`, CI).
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+# Permissive licences only, so an app made from the template may pick any licence. Add one with its reason.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+  "0BSD",
+  "CC0-1.0",
+  "BSL-1.0",
+  # libFuzzer (fuzz/ only)
+  "NCSA",
+  # weak copyleft per file: used unmodified, as a dependency, it puts no terms on the app's own code
+  "MPL-2.0",
+]
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

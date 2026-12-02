@@ -1,0 +1,5 @@
+# taplo: TOML formatting, checked by `mise run check` and CI. Kept close to how the files were written by hand.
+[formatting]
+column_width = 120
+align_comments = false
+array_auto_collapse = false

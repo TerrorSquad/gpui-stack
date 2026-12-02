@@ -1,0 +1,22 @@
+[profile.default]
+fail-fast = false
+# A hung test fails instead of blocking the suite: flagged slow after 60 s, killed at 5 minutes.
+slow-timeout = { period = "60s", terminate-after = 5 }
+
+# The slowest tests start first, so the suite doesn't end waiting on one started last. Add a test here once it
+# takes over 20 s alone; add it to the prepush filter below too.
+[[profile.default.overrides]]
+filter = "test(/^qa::crawl::/) | test(=qa::monkey::monkey_ci_seeds) | test(/^qa::reach::nothing_buried/)"
+priority = 100
+
+[profile.ci]
+retries = 0
+
+# The slow set (> 20 s alone). The pre-push hook (tools/pre-push.sh) and `mise run quick` leave it out with the
+# `prepush` profile; `mise run check` and CI run everything.
+[profile.prepush]
+default-filter = "not (test(/^qa::crawl::/))"
+
+# `mise run monkey`: long walks by hand.
+[profile.monkey]
+slow-timeout = { period = "300s", terminate-after = 48 }

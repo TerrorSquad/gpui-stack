@@ -1,0 +1,8 @@
+# typos (crate-ci/typos): spelling in code, Help text and docs. Run by `mise run check` and CI.
+[files]
+extend-exclude = ["*.snap", "*.png"]
+
+[default.extend-words]
+
+[default]
+extend-ignore-re = ["PNGs"]
