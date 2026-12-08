@@ -58,8 +58,11 @@ The notes are the example to copy:
 4. **Screen**: a `Screen` variant, its render, a sidebar row, a route in `tests/qa/crawl.rs`.
 5. **Help**: a topic in `help.rs` naming its labels in `**bold**` and its keys as `{key:<id>}`, a `WHATS_NEW` line.
 6. **Tests**: a `mod` in `tests/it.rs`; a walk and a budget row for a new user task.
+7. **Promises**: a short list in your README of what the app will never do (no telemetry, no account, nothing
+   sent without a click...), each line held by a test where one can be ([`docs/principles.md`](docs/principles.md)).
 
-Read [`CLAUDE.md`](CLAUDE.md) for the rules and [`docs/lessons.md`](docs/lessons.md) before fighting GPUI.
+Read [`CLAUDE.md`](CLAUDE.md) for the rules, [`docs/principles.md`](docs/principles.md) for how to keep the app
+simple as it grows, and [`docs/lessons.md`](docs/lessons.md) before fighting GPUI.
 
 ## 6. Releases
 

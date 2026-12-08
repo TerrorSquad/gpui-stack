@@ -140,7 +140,14 @@ impl Shot {
 /// Fails when `img` differs from its approved copy, leaving `<name>.diff.png` (changed pixels in red) in
 /// `target/smoke/`. `GPUI_STACK_SHOTS=update` approves what was drawn. While no approved folder exists for this OS
 /// (a fresh template), shots are only saved: `mise run screens -- update` makes the first approved set.
+///
+/// The approved copies are drawn where `CI` is set (GitHub's runner and `mise run screens`' container). Run natively,
+/// a desktop's own GPU and fonts draw other pixels, so there shots are saved but neither compared nor approved.
 fn compare_baseline(name: &str, img: &RgbaImage) {
+    if std::env::var("CI").is_err() {
+        println!("smoke: {name} not compared outside CI's renderer and fonts (mise run screens compares it)");
+        return;
+    }
     let img = &image::DynamicImage::ImageRgba8(img.clone()).to_rgb8();
     let path = baseline_dir().join(name);
     let update = std::env::var("GPUI_STACK_SHOTS").is_ok_and(|v| v == "update");

@@ -18,9 +18,12 @@ that shows the fix.
   controls that open a file or folder with the system. <https://github.com/zed-industries/zed/issues/67734>
 - **gpui-kit's `Command` has no accessible-name setter**: its field is named by its placeholder. Workaround: a
   placeholder that says what the field is for; a test that fails when upstream adds a label, so it gets set.
-  <https://github.com/longbridge/gpui-kit/issues/4312>
+  <https://github.com/longbridge/gpui-kit/issues/4312>. Named by gpui-kit 0.13, so drop the workaround on upgrading:
+  <https://github.com/longbridge/gpui-kit/pull/4333>
 - **gpui-kit's `Toggle::label` only draws text; the accessible name comes from the tooltip alone.** Workaround: set
-  the tooltip to the same words. <https://github.com/longbridge/gpui-kit/issues/4313>
+  the tooltip to the same words. <https://github.com/longbridge/gpui-kit/issues/4313>. gpui-kit 0.13 names it by
+  its label and shows keyboard focus, so drop the workaround on upgrading:
+  <https://github.com/longbridge/gpui-kit/pull/4314>
 - **`use gpui_kit::*` in a test module shadows `#[test]`** with its own `test` macro, which then recurses. Import
   names explicitly.
 - **Changing the `ThemeRegistry` reloads the mode's theme on the next effect flush**, wiping an accent or text size
@@ -36,6 +39,49 @@ that shows the fix.
 - **The test platform's keychain is always empty**: test key precedence as a pure function.
 - **Register the app's `AssetSource` wherever a window opens** (`main.rs`, `tests/smoke.rs`): without it every icon,
   the checkbox tick among them, is blank. `app_assets_load_every_named_icon` checks the list.
+- **gpui-kit 0.13 opens a window later**: `open_window` returns a task. A `main` that checked "is a window open?"
+  right after asking for one exited on every launch, and no test saw it: headless tests never run `main`. Await the
+  task and decide on its answer; keep one smoke test that launches the real binary.
+- **A `cx.notify()` while a frame is being drawn asks for no frame.** A view that learns its size in paint (a canvas,
+  a split pane) then draws nothing new until something else asks, often until the pointer moves. Ask for the next
+  frame: `window.on_next_frame(move |_, cx| view.update(cx, |_, cx| cx.notify()))`. Offscreen screenshot tests draw
+  frame after frame, so they hide it; test that `Window::simulate_next_frame` reports a frame wanted after the size
+  changes.
+- **With nothing focused, a key reaches none of the root's handlers**: GPUI dispatches from the focused element up.
+  The root keeps its own `FocusHandle` and takes the keyboard when the screen changes (what had it left with the old
+  screen), so app-wide keys work everywhere.
+- **The root's app-wide keys still fire under a dialog, menu or palette**: a click on the screen behind was blocked
+  but a key changed it. The root's listeners do nothing while an overlay holds the keyboard (Esc and the overlay's
+  own key aside); a test opens every overlay and presses every navigation key.
+- **An overlay drawn in the normal flow paints under later siblings**, and what is under it takes its clicks. Draw
+  popovers and rings with `deferred(..)`, give a backdrop `occlude()`, and close on a press outside the card so the
+  press reaches nothing below.
+- **Hover reports are unreliable at the edges.** After the pointer leaves the window GPUI says "not hovered", then
+  the next frame says "hovered" again from the last position it saw; a redraw with the pointer still can say "not
+  over". Where hover state matters, also check `window.mouse_position()` against the bounds, or remember the pointer
+  left until the next move inside.
+- **The image atlas keeps every image ever painted.** Scrolling a large grid held gigabytes of GPU memory. Keep
+  decoded images in a bounded LRU and hand what falls out to `window.drop_image` on the next frame; count the drops
+  in a test hook.
+- **`TextSystem::all_font_names()` includes GPUI's virtual families** (names starting with `.`, `.SystemUIFont`
+  among them) and symbol and emoji families. Offer only families that draw Latin text (check a glyph), and check a
+  saved family again on load: it may not be installed on this machine.
+- **The test platform's window starts inactive**, unlike a real one: call `window.activate_window()` in tests where
+  focus or "window in front" matters. Its `minimize_window` is `unimplemented!()`: put minimising behind a
+  `test-support` seam that counts calls.
+- **Headless test contexts run a fake clock**: an executor timer never fires until the test calls `advance_clock`.
+  A screenshot that waits on a timer must move the clock, or it shoots the state before.
+- **GPUI's scroll-wheel delta is positive when scrolling up** (a browser's `deltaY` is the opposite).
+- **Trackpad gestures differ by platform**: Wayland sends every trackpad event as `Moved`, with no start or end
+  phase, and macOS sends momentum after `Ended`. End a swipe on a pause (on the executor's clock), not on a phase.
+- **X11 can report a window's new size before the window manager's full-screen state.** Don't infer full screen
+  from the size; remember that full screen was seen before leaving it.
+- **A slow call after a visible change needs the change drawn first.** Reading the clipboard can wait seconds on
+  another program; nest two `on_next_frame` callbacks so the call runs after the frame that shows the change.
+- **Controls noted by a view other than the root can outlive it.** A closed popup menu's rows stayed in the QA
+  registry, matched drawn buttons by label, and a seeded monkey walked differently on replay. Match noted controls
+  by id and only to elements drawn this frame; gpui-kit before 0.13 drew menu separators as unnamed menu items, so
+  treat a separator as nothing to click.
 
 ## Builds and tests
 
@@ -64,6 +110,35 @@ that shows the fix.
   needs `--own-name=org.kde.*`.
 - **A `.app` from an archive is quarantined**: unsigned builds need right-click, Open on first launch (or
   `xattr -dr com.apple.quarantine`), until you sign and notarise.
+- **The release profile decides most of the binary's size**: fat LTO, one codegen unit and `strip` took a GPUI app
+  from 180 MB to 104 MB (panics can still unwind). Hold it with a size check in CI so a dependency can't creep it up.
+- **Committed prebuilt artifacts (wasm fixtures) compared byte for byte differ with and without `rust-src`**: with it,
+  rustc points std's paths at the sysroot's copy, which a sysroot remap turns into a different path than without it.
+  Remap the sysroot's copy back to `/rustc/<commit>` so both builds give the same bytes.
+- **Real crypto costs make slow tests**: a 64 MiB key-derivation per test added minutes. A cheaper cost behind a
+  feature only dev-dependencies enable, plus a test that the shipped build uses the real one.
+- **std's stdin is a process-wide buffer** that keeps whatever it read, a passphrase included, for the whole run.
+  Read secrets from fd 0 directly into a buffer that is wiped on drop.
+- **rustix's `mknodat` can't make a FIFO on macOS**; tests that need a named pipe call `mkfifo`.
+- **Software Vulkan (lavapipe) grows RSS while drawing** with every image dropped and the app's own accounting flat:
+  its atlas pages. Memory benches measure the app without drawing, with drawing as an opt-in run to look at.
+
+## Linux, headless and packaging
+
+- **Compare screenshots only on the renderer that approved them.** The approved copies come from a container
+  (lavapipe, its fonts); a desktop that gains a headless renderer (a Mesa upgrade is enough) draws the same screens
+  with its own GPU and fonts, and every shot "changes". Compare only where `CI` is set, which the container and
+  GitHub set; natively, draw and check the screens but neither compare nor approve.
+- **GPUI always takes the X server's 32-bit (ARGB) visual**, and on Mesa before 24 (Ubuntu 22.04, Debian 12)
+  lavapipe presents nothing into such a window: it stays black. Hardware drivers are fine. Under Xvfb, start it with
+  `-extension Composite`: with no ARGB visual GPUI takes the 24-bit one.
+- **`xvfb-run` as a container's PID 1 never gets Xvfb's ready signal** and hangs: `docker run --init`.
+- **Ubuntu 22.04's Vulkan loader reads only `VK_ICD_FILENAMES`**; set it beside `VK_DRIVER_FILES`.
+- **An AppImage can't mount in a container** (no FUSE): run it with `APPIMAGE_EXTRACT_AND_RUN=1`. Build it on the
+  oldest distribution you support: its glibc is the floor.
+- **A window-level platform setting belongs to that window.** Closing and reopening the window (from a tray or the
+  Dock) makes a new one: apply such settings (macOS's hide from screen sharing, say) when a window attaches and
+  again on its first frame.
 
 ## Filing upstream
 
