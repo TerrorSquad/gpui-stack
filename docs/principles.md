@@ -142,7 +142,7 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
   theirs). It turns the defaults above into a promise people can check, and it is a review question for every
   change: does this break a line? Guard: each line maps to a test where one can exist (the update check off by
   default, no request without a click, no listening network socket). Template: *add*: write your own list when you
-  rename the template (SETUP.md step 5).
+  rename the template (SETUP.md, "Make it yours", step 7).
 
 ### Answer within 100 ms or show progress
 
