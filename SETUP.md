@@ -63,8 +63,10 @@ Read [`CLAUDE.md`](CLAUDE.md) for the rules and [`docs/lessons.md`](docs/lessons
 
 ## 6. Releases
 
-release-please opens a release PR from conventional commits; merging it tags the release and dispatches
-`release.yml` (cargo-dist), which attaches archives for macOS (Apple silicon and Intel) and Linux. Edit
+Every workflow starts only by hand (Actions > Run workflow): `mise run check` and the pre-push hook are the gate.
+Run release-please to open a release PR from conventional commits; merge it and run release-please again, which tags
+the release and dispatches `release.yml` (cargo-dist), which attaches archives for macOS (Apple silicon and Intel)
+and Linux. To run CI on every push or pull request instead, add those triggers to `ci.yml`. Edit
 `dist-workspace.toml` (installers, Homebrew tap) and run `dist generate` after.
 
 The update check (`crates/core/src/update.rs`) ships off. To turn it on: set `ENABLED`, check `RELEASES_URL`, add

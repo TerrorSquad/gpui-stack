@@ -13,6 +13,8 @@ install-path = "CARGO_HOME"
 create-release = false
 # release-please dispatches release.yml on its tag (a tag pushed with GITHUB_TOKEN triggers nothing by itself).
 dispatch-releases = true
+# release.yml runs only when dispatched, never as a dry run on each pull request.
+pr-run-mode = "skip"
 
 # GPUI's Linux build needs these headers.
 [dist.dependencies.apt]
