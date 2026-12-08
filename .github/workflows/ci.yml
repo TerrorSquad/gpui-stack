@@ -1,8 +1,7 @@
 name: ci
+# Started by hand only (Actions > ci > Run workflow), e.g. before a release: `mise run check` and the pre-push hook
+# are the gate on every change.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 # No incremental state to keep between runs, and no debug info: CI only builds and runs the tests once.

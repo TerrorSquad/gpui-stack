@@ -1,8 +1,8 @@
 name: Release Please
 
+# Started by hand when a release is due: it opens or updates the release PR, and once that PR is merged, a second
+# run tags the release and dispatches release.yml.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
