@@ -18,11 +18,12 @@ that shows the fix.
   controls that open a file or folder with the system. <https://github.com/zed-industries/zed/issues/67734>
 - **gpui-kit's `Command` has no accessible-name setter**: its field is named by its placeholder. Workaround: a
   placeholder that says what the field is for; a test that fails when upstream adds a label, so it gets set.
-  <https://github.com/longbridge/gpui-kit/issues/4312>. Named by gpui-kit 0.13 (#4333): drop the workaround on
-  upgrading.
+  <https://github.com/longbridge/gpui-kit/issues/4312>. Named by gpui-kit 0.13, so drop the workaround on upgrading:
+  <https://github.com/longbridge/gpui-kit/pull/4333>
 - **gpui-kit's `Toggle::label` only draws text; the accessible name comes from the tooltip alone.** Workaround: set
   the tooltip to the same words. <https://github.com/longbridge/gpui-kit/issues/4313>. gpui-kit 0.13 names it by
-  its label and shows keyboard focus (#4314): drop the workaround on upgrading.
+  its label and shows keyboard focus, so drop the workaround on upgrading:
+  <https://github.com/longbridge/gpui-kit/pull/4314>
 - **`use gpui_kit::*` in a test module shadows `#[test]`** with its own `test` macro, which then recurses. Import
   names explicitly.
 - **Changing the `ThemeRegistry` reloads the mode's theme on the next effect flush**, wiping an accent or text size
