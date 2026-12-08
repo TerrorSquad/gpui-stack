@@ -125,6 +125,10 @@ that shows the fix.
 
 ## Linux, headless and packaging
 
+- **Compare screenshots only on the renderer that approved them.** The approved copies come from a container
+  (lavapipe, its fonts); a desktop that gains a headless renderer (a Mesa upgrade is enough) draws the same screens
+  with its own GPU and fonts, and every shot "changes". Compare only where `CI` is set, which the container and
+  GitHub set; natively, draw and check the screens but neither compare nor approve.
 - **GPUI always takes the X server's 32-bit (ARGB) visual**, and on Mesa before 24 (Ubuntu 22.04, Debian 12)
   lavapipe presents nothing into such a window: it stays black. Hardware drivers are fine. Under Xvfb, start it with
   `-extension Composite`: with no ARGB visual GPUI takes the 24-bit one.
