@@ -35,6 +35,8 @@ own domain.
 - **Agent material**: `CLAUDE.md` with the house rules, `.claude/skills/` (gpui-kit, its design guides, app QA),
   [`docs/adr/`](docs/adr/) and [`docs/lessons.md`](docs/lessons.md): GPUI pitfalls and upstream bugs with their
   workarounds.
+- **Principles**: [`docs/principles.md`](docs/principles.md), how an app keeps many features and stays simple: the
+  philosophy, and the pattern and test that hold each part.
 
 ## Quick start
 

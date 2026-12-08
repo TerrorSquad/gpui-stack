@@ -34,6 +34,8 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
   `undo.rs`, `install.rs`, `assets.rs`, `qa/` (the control registry), `main.rs` (flags, hand-off, run).
 - `crates/cli`: `gpui-stack-cli` over the core.
 - Docs: `docs/adr/` (decisions), `docs/lessons.md` (GPUI pitfalls and upstream bugs: read before fighting GPUI).
+  `docs/principles.md` (how the app stays simple as it grows: read before adding a setting, a toolbar button or a
+  mode).
 - Skills in `.claude/skills/` (README there): `gpui-kit` for GPUI code, `gpui-kit-design-guides` for any screen or
   UI review, `app-qa` for QA. Load the matching one first; this file wins where they differ.
 
