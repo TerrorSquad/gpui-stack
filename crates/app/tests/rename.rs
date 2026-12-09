@@ -35,7 +35,9 @@ fn rename_moves_named_files_and_rewrites_every_name() {
         ),
         (
             "packaging/homebrew/gpui-stack.rb.in",
-            "GPUI-Stack-1.0.zip github.com/TerrorSquad/gpui-stack GPUI_STACK_DATA_DIR gpui_stack X-GpuiStack\n".into(),
+            "GPUI-Stack-1.0.zip github.com/TerrorSquad/gpui-stack GPUI_STACK_DATA_DIR gpui_stack X-GpuiStack\n\
+             https://terrorsquad.github.io/gpui-stack/ brew install --cask terrorsquad/tap/gpui-stack\n"
+                .into(),
         ),
     ];
     for (path, text) in &files {
@@ -73,7 +75,8 @@ fn rename_moves_named_files_and_rewrites_every_name() {
     );
     assert_eq!(
         read("packaging/homebrew/tide-pool.rb.in"),
-        "Tide-Pool-1.0.zip github.com/example/tide-pool TIDE_POOL_DATA_DIR tide_pool X-TidePool\n"
+        "Tide-Pool-1.0.zip github.com/example/tide-pool TIDE_POOL_DATA_DIR tide_pool X-TidePool\n\
+         https://example.github.io/tide-pool/ brew install --cask example/tap/tide-pool\n"
     );
     assert_eq!(
         read("tools/rename.sh"),

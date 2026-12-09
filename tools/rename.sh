@@ -24,11 +24,16 @@ upper=$(printf '%s' "$snake" | tr '[:lower:]' '[:upper:]')
 camel=$(printf '%s' "$name" | tr -cd '[:alnum:]')
 # "My App" -> My-App: release file names (My-App-x86_64.AppImage, My-App-1.2.3-macos-aarch64.zip)
 dashed=${name// /-}
-export name slug snake upper camel dashed app_id repo
+# the repository's owner in lower case: its GitHub Pages address and its Homebrew tap (site/, SETUP.md)
+owner=$(printf '%s' "${repo%%/*}" | tr '[:upper:]' '[:lower:]')
+pages=$owner.github.io/${repo#*/}
+export name slug snake upper camel dashed app_id repo owner pages
 # shellcheck disable=SC2016 # perl's $ENV, not the shell's
 rewrite='
   s/io\.github\.TerrorSquad\.GpuiStack/$ENV{app_id}/g;
   s/TerrorSquad\/gpui-stack/$ENV{repo}/g if $ENV{repo};
+  s/terrorsquad\.github\.io\/gpui-stack/$ENV{pages}/g if $ENV{repo};
+  s/terrorsquad\/tap\//$ENV{owner}\/tap\//g if $ENV{repo};
   s/GPUI Stack/$ENV{name}/g;
   s/GPUI-Stack/$ENV{dashed}/g;
   s/GpuiStack/$ENV{camel}/g;
