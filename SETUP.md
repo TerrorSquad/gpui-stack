@@ -40,7 +40,7 @@ and writes release files as `My-App-x86_64.AppImage`.
 Then replace `crates/app/assets/icon.svg` (and its copy `site/icon.svg`), the copyright line in `LICENSE-MIT`, the
 What's new entry in `crates/app/src/help.rs` (and the date of the metainfo's `<release>` with it), and the contact
 address `security@example.org` in `SECURITY.md`, `CODE_OF_CONDUCT.md` and `site/` (`grep -rn security@example.org`).
-The developer name in `packaging/linux/*.metainfo.xml` and every `<!-- yours: ... -->` in `site/` are yours to
+The summary in `packaging/linux/*.metainfo.xml` and every `<!-- yours: ... -->` in `site/` are yours to
 rewrite too. Review `git diff`, and commit.
 
 ## 4. Check it

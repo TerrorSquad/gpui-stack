@@ -27,13 +27,17 @@ dashed=${name// /-}
 # the repository's owner in lower case: its GitHub Pages address and its Homebrew tap (site/, SETUP.md)
 owner=$(printf '%s' "${repo%%/*}" | tr '[:upper:]' '[:lower:]')
 pages=$owner.github.io/${repo#*/}
-export name slug snake upper camel dashed app_id repo owner pages
+# the metainfo's developer: the owner as written
+owner_name=${repo%%/*}
+export name slug snake upper camel dashed app_id repo owner owner_name pages
 # shellcheck disable=SC2016 # perl's $ENV, not the shell's
 rewrite='
   s/io\.github\.TerrorSquad\.GpuiStack/$ENV{app_id}/g;
   s/TerrorSquad\/gpui-stack/$ENV{repo}/g if $ENV{repo};
   s/terrorsquad\.github\.io\/gpui-stack/$ENV{pages}/g if $ENV{repo};
   s/terrorsquad\/tap\//$ENV{owner}\/tap\//g if $ENV{repo};
+  s/io\.github\.terrorsquad"/io.github.$ENV{owner}"/g if $ENV{repo};
+  s/<name>TerrorSquad<\/name>/<name>$ENV{owner_name}<\/name>/g if $ENV{repo};
   s/GPUI Stack/$ENV{name}/g;
   s/GPUI-Stack/$ENV{dashed}/g;
   s/GpuiStack/$ENV{camel}/g;

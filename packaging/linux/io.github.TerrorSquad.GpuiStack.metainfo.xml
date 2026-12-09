@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AppStream metadata, for the AppImage (tools/appimage.sh). Its newest release follows help::WHATS_NEW
      (metainfo_matches_the_app): release-please bumps the version on the marked line, the date is What's new's
-     newest. yours: the summary, description, developer and screenshots. -->
+     newest. yours: the summary, description and screenshots. -->
 <component type="desktop-application">
   <id>io.github.TerrorSquad.GpuiStack</id>
   <metadata_license>CC0-1.0</metadata_license>
