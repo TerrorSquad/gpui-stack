@@ -1,0 +1,10 @@
+# Known false positives for tools/scrub/gitleaks.toml, each with its reason. Only throwaway test values go here, by
+# exact value or path: a key-shaped string outside the fixtures is never silenced. A real secret is never
+# allow-listed: it is removed and rotated.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fuzz seeds: random or crafted bytes for the parsers, no secret in them"
+paths = ['''(?:^|/)fuzz/seeds/''']

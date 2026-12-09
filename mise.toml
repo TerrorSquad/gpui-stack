@@ -10,8 +10,10 @@ rust = { version = "1.100.1", components = "rustfmt,clippy" }
 "aqua:tamasfe/taplo" = "0.10.0"
 # Caches compiled crates across build folders (worktrees, `cargo clean`), keyed by their inputs.
 "aqua:mozilla/sccache" = "0.20.1"
-# Release builds and the Homebrew formula (dist-workspace.toml).
+# Release builds (dist-workspace.toml).
 cargo-dist = "0.34.0"
+# Secret scanning: the pre-commit hook, `check` and the history scan (tools/scrub/).
+"aqua:gitleaks/gitleaks" = "8.30.1"
 
 [env]
 # sccache wraps rustc locally. Not under CI or the screenshot container: no cache survives there to reuse.
@@ -55,6 +57,7 @@ run = [
   "cargo fmt --check",
   "taplo fmt --check",
   "typos",
+  "tools/scrub/tree.sh",
   # release.yml is dist's output: it fails when dist-workspace.toml and the workflow disagree
   "dist generate --check",
   "cargo clippy --workspace --all-targets -- -D warnings",
@@ -62,6 +65,18 @@ run = [
   "cargo deny check",
   "tools/check-tests.sh",
 ]
+
+[tasks.scrub]
+description = "Before going public: scan every commit of every ref for secrets, personal paths, big blobs and images (report in target/scrub/, read only)"
+run = "tools/scrub/scan.sh"
+
+[tasks.appimage]
+description = "The AppImage in an Ubuntu 22.04 container (needs Docker): target/appimage/"
+run = "tools/appimage.sh"
+
+[tasks.appimage-smoke]
+description = "The AppImage under Xvfb on Ubuntu 22.04 and Debian 12 (needs Docker)"
+run = "tools/smoke/appimage.sh"
 
 [tasks.quick]
 description = "While iterating: fmt, clippy and tests of the crates changed since HEAD (or: mise run quick -- -p gpui-stack-core)"
