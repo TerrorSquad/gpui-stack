@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 const USAGE: &str = "usage: gpui-stack [gpui-stack:// link]...
   --help                     show this
+  --version                  print the version
   --install-desktop          Linux: add the app to the app menu, opening gpui-stack:// links
   --uninstall-desktop        Linux: remove what --install-desktop added
   --install-app [--to DIR]   macOS: write the .app to ~/Applications (or DIR), opening gpui-stack:// links";
@@ -20,6 +21,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help") {
         println!("{USAGE}");
+        return;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("{} {}", gpui_stack_core::APP_SLUG, env!("CARGO_PKG_VERSION"));
         return;
     }
     if let Some(code) = install_flags(&args) {

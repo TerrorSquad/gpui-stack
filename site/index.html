@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- yours: every line of copy on this page describes the template's sample notes app. Rewrite the marked places,
+     keep the structure (hero, privacy, features, install). The site's address is in the <head> of each page:
+     README.md says how to move it. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- yours: the title and description search engines and link previews show -->
+    <title>GPUI Stack: short notes, searchable and quick</title>
+    <meta
+      name="description"
+      content="GPUI Stack keeps your notes in a folder on your own disk and finds them as you type, in a native window. Free software for Linux and macOS."
+    />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="canonical" href="https://terrorsquad.github.io/gpui-stack/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GPUI Stack" />
+    <meta property="og:url" content="https://terrorsquad.github.io/gpui-stack/" />
+    <meta property="og:title" content="GPUI Stack: short notes, searchable and quick" />
+    <meta
+      property="og:description"
+      content="Notes in a folder on your own disk, found as you type. Native, for Linux and macOS."
+    />
+    <meta property="og:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="GPUI Stack: a fast, private notes app for Linux and macOS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28" /><span>GPUI Stack</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="#install">Install</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="wrap">
+          <!-- yours: the eyebrow, the headline and the lede -->
+          <p class="eyebrow">Your notes, close at hand</p>
+          <h1>Write it down. Find it again as&nbsp;you&nbsp;type.</h1>
+          <p class="lede">
+            A native app for Linux and macOS that keeps short notes in a folder on your own disk and answers to the
+            keyboard: search as you type, undo anything, every command in one palette.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#install">Install for macOS or Linux</a>
+            <a class="text-link" href="https://github.com/TerrorSquad/gpui-stack">Source on GitHub</a>
+          </div>
+          <!-- yours: the licence -->
+          <p class="requirements">
+            <span>macOS on Apple Silicon or Intel</span> <span>Linux x86_64, Wayland or X11</span>
+            <span>Free, MIT or Apache-2.0</span>
+          </p>
+        </div>
+        <div class="wrap hero-shot">
+          <!-- yours: your main screen, light and dark (img/; README.md says how to make them) -->
+          <figure class="frame fade">
+            <picture>
+              <source srcset="img/notes-dark.png" media="(prefers-color-scheme: dark)" />
+              <img
+                src="img/notes-light.png"
+                width="1024"
+                height="700"
+                alt="The Notes screen: a sidebar with Notes, Settings and Help, a list of notes and the open note's title and text."
+                fetchpriority="high"
+              />
+            </picture>
+          </figure>
+        </div>
+        <ul class="trust wrap" aria-label="At a glance">
+          <li>Free software</li>
+          <li>No telemetry</li>
+          <li>No account</li>
+          <li>Native, written in Rust</li>
+        </ul>
+      </div>
+
+      <section id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap two">
+          <div>
+            <h2 id="privacy-title">Private by default</h2>
+            <p class="intro">
+              No account, no cloud, no analytics. Your notes are files on your computer, and the app doesn't go
+              online.
+            </p>
+            <a class="button secondary" href="privacy.html">Read the privacy details</a>
+          </div>
+          <!-- yours: each line a promise a test holds (docs/principles.md) -->
+          <ul class="checks">
+            <li>No telemetry or crash reports. Nothing is sent about you or your notes.</li>
+            <li>A link that opens the app never changes anything by itself.</li>
+            <li>The window title never names the note you have open.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="features" class="alt" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="features-title">What it does today</h2>
+            <p>Everything here ships in the current build.</p>
+          </div>
+          <!-- yours: what your app does. A feature with a screenshot can be a card: <div class="showcase"> with an
+               <article class="show"> per screen (a <figure class="frame">, an <h3> and a <p>). -->
+          <ul class="compact">
+            <li>
+              <h3>Search as you type</h3>
+              <p>Only the notes with every word you typed, in the title or the text.</p>
+            </li>
+            <li>
+              <h3>Undo anything</h3>
+              <p>Every change can be taken back, and redone, until you quit.</p>
+            </li>
+            <li>
+              <h3>A command palette</h3>
+              <p><kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) lists what works where you are.</p>
+            </li>
+            <li>
+              <h3>Your keys</h3>
+              <p>Every action has a key you can change, and Help lists them all.</p>
+            </li>
+            <li>
+              <h3>Light and dark</h3>
+              <p>Follows the system, with ten accents, text size and whole-window zoom.</p>
+            </li>
+            <li>
+              <h3>Your files, your folder</h3>
+              <p>Notes are plain JSON in a folder you can copy, back up or read without the app.</p>
+            </li>
+            <li>
+              <h3>A command line too</h3>
+              <p><code>gpui-stack-cli</code> lists and searches the same notes from a terminal.</p>
+            </li>
+            <li>
+              <h3>Help where you are</h3>
+              <p>Help for every screen, a cheat-sheet of keys, and What's new.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="install-title">Install GPUI Stack</h2>
+            <p>One command with Homebrew on macOS; an AppImage on Linux.</p>
+          </div>
+          <div class="install-main">
+            <div class="platform">
+              <h3>macOS</h3>
+            </div>
+            <!-- yours: your tap, <owner in lower case>/tap (tools/macos-release.sh pushes the cask there) -->
+            <pre class="command"><code>brew install --cask terrorsquad/tap/gpui-stack</code></pre>
+            <p class="note">
+              <strong>First launch on macOS:</strong> Mac builds are not signed with an Apple Developer ID, so macOS
+              blocks GPUI Stack the first time. Open it once, then in <strong>System Settings › Privacy &amp; Security</strong>
+              click <strong>Open Anyway</strong>. After that it opens normally. Or run
+              <code>xattr -dr com.apple.quarantine "/Applications/GPUI Stack.app"</code>.
+            </p>
+            <div class="platform">
+              <h3>Linux</h3>
+              <a class="button primary" href="https://github.com/TerrorSquad/gpui-stack/releases/latest/download/GPUI-Stack-x86_64.AppImage">Download the AppImage</a>
+            </div>
+            <p class="lead-in">Or in a terminal: the newest AppImage into <code>~/Applications</code>, with its app menu
+              entry and <code>gpui-stack://</code> links. The same lines update it.</p>
+            <pre class="command lines"><code>mkdir -p ~/Applications && cd ~/Applications
+curl -fLO https://github.com/TerrorSquad/gpui-stack/releases/latest/download/GPUI-Stack-x86_64.AppImage
+chmod +x GPUI-Stack-x86_64.AppImage && ./GPUI-Stack-x86_64.AppImage --install-desktop</code></pre>
+            <p class="note">
+              <strong>Linux:</strong> x86_64 with glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later) and a Vulkan
+              driver; Mesa's is fine. The plain archives and every file's <code>.sha256</code> are on
+              <a href="https://github.com/TerrorSquad/gpui-stack/releases">the Releases page</a>.
+            </p>
+          </div>
+          <div class="install">
+            <div>
+              <h3>Build from source</h3>
+              <p>With <a href="https://mise.jdx.dev">mise</a>, which installs the pinned Rust toolchain.</p>
+              <pre><code>git clone \
+https://github.com/TerrorSquad/gpui-stack
+cd gpui-stack
+mise install
+mise run app</code></pre>
+            </div>
+            <div>
+              <h3>Add it to your apps</h3>
+              <p>
+                From an AppImage, an archive or a source build, so <code>gpui-stack://</code> links open it. No
+                <code>sudo</code> needed.
+              </p>
+              <pre><code># Linux
+gpui-stack --install-desktop
+# macOS
+gpui-stack --install-app</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <!-- yours: the licence and the contact address (SECURITY.md's) -->
+        <p>GPUI Stack is free software under the MIT or Apache-2.0 licence, at your option.</p>
+        <ul>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack/releases/latest">Releases</a></li>
+          <li><a href="mailto:security@example.org">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

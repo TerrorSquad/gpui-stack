@@ -17,3 +17,8 @@ path = "src/main.rs"
 [dependencies]
 gpui-stack-core.workspace = true
 serde_json.workspace = true
+
+# Released by dist (dist-workspace.toml) despite publish = false: its own Linux archive, and inside the AppImage
+# and the macOS app.
+[package.metadata.dist]
+dist = true

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata, for the AppImage (tools/appimage.sh). Its newest release follows help::WHATS_NEW
+     (metainfo_matches_the_app): release-please bumps the version on the marked line, the date is What's new's
+     newest. yours: the summary, description and screenshots. -->
+<component type="desktop-application">
+  <id>io.github.TerrorSquad.GpuiStack</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>GPUI Stack</name>
+  <summary>Keep short notes, searchable and quick</summary>
+  <developer id="io.github.terrorsquad">
+    <name>TerrorSquad</name>
+  </developer>
+  <description>
+    <p>
+      GPUI Stack keeps your notes in a folder on your own disk and finds them as you type, in a native window that
+      answers to the keyboard.
+    </p>
+    <ul>
+      <li>Notes with search as you type</li>
+      <li>Undo and redo for every change</li>
+      <li>A command palette and keys you can change</li>
+      <li>Light and dark themes, accents, text size and zoom</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.TerrorSquad.GpuiStack.desktop</launchable>
+  <provides>
+    <binary>gpui-stack</binary>
+    <binary>gpui-stack-cli</binary>
+  </provides>
+  <url type="homepage">https://github.com/TerrorSquad/gpui-stack</url>
+  <url type="bugtracker">https://github.com/TerrorSquad/gpui-stack/issues</url>
+  <url type="vcs-browser">https://github.com/TerrorSquad/gpui-stack</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Notes</caption>
+      <image>https://raw.githubusercontent.com/TerrorSquad/gpui-stack/main/crates/app/tests/screens/linux/notes.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-02"/> <!-- x-release-please-version -->
+  </releases>
+</component>

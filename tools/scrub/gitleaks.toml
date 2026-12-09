@@ -1,0 +1,14 @@
+# The app's secret rules on top of gitleaks' own: the pre-commit hook (forge.toml), `mise run check`
+# (tools/scrub/tree.sh) and the history scan (tools/scrub/scan.sh) all read this file. Run gitleaks from the
+# repository root: the known false positives are in tools/scrub/allow.toml, which this file extends (and which
+# extends the defaults). Add a rule for each secret your app handles (a key variable, a token file).
+title = "gpui-stack"
+
+[extend]
+path = "tools/scrub/allow.toml"
+
+# Files that carry secrets by their name alone.
+[[rules]]
+id = "secret-file"
+description = "A key, certificate or environment file committed"
+path = '''(?:^|/)(?:\.env(?:\..+)?|[^/]*\.pem|[^/]*\.p12|id_(?:rsa|ed25519|ecdsa))$'''

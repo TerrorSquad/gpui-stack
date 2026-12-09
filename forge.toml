@@ -10,6 +10,26 @@ type = "system"
 restage = true
 group = "format"
 
+# Secrets in what is about to be committed: gitleaks with tools/scrub/gitleaks.toml, values redacted.
+[hooks.pre-commit.tools.gitleaks]
+command = "mise"
+args = [
+  "exec",
+  "--",
+  "gitleaks",
+  "git",
+  "--pre-commit",
+  "--staged",
+  "--no-banner",
+  "--redact",
+  "--config",
+  "tools/scrub/gitleaks.toml",
+  ".",
+]
+pass_files = false
+type = "system"
+group = "secrets"
+
 [hooks.commit-msg]
 enabled = true
 

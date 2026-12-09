@@ -31,7 +31,13 @@ own domain.
   targets on cargo-fuzz.
 - **DX**: pinned toolchain and tools in `mise.toml`, sccache, `mise run check` that skips tests on an unchanged
   tree, `mise run quick` for changed crates, git hooks, nextest profiles, cargo-deny, typos, taplo.
-- **CI and releases**: GitHub Actions on Linux and macOS, release-please, cargo-dist archives.
+- **CI and releases**: GitHub Actions on Linux, every workflow started by hand; release-please; cargo-dist Linux
+  archives with sums, an SBOM, `cargo auditable` and attestations; an AppImage (built on Ubuntu 22.04, smoke-tested
+  on Ubuntu and Debian) with a version-less download link; the macOS `.app` zips and a Homebrew cask from a script
+  run on a Mac.
+- **Going public**: a website (`site/`, plain HTML, the GitHub Pages workflow), `SECURITY.md`, `CONTRIBUTING.md`,
+  a code of conduct, issue forms and a PR template, gitleaks on every commit and in `check`, and a history scan
+  (`mise run scrub`). SETUP.md lists the steps in order.
 - **Agent material**: `CLAUDE.md` with the house rules, `.claude/skills/` (gpui-kit, its design guides, app QA),
   [`docs/adr/`](docs/adr/) and [`docs/lessons.md`](docs/lessons.md): GPUI pitfalls and upstream bugs with their
   workarounds.

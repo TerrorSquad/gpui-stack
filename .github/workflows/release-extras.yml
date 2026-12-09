@@ -1,0 +1,118 @@
+# What a release carries beside dist's Linux archives: the AppImage, with its .sha256 and a build attestation, and
+# the release notes. CI builds only Linux; the macOS app and the Homebrew cask come from tools/macos-release.sh, run
+# by hand on a Mac once this has run.
+#
+# Started by hand once the Release workflow (release.yml, dist's) has published a release: Actions > Release extras >
+# Run, with the tag. It packs that release's own binaries: nothing is compiled twice. Not one of dist's custom jobs,
+# since dist 0.34.0 writes their `uses:` as `$/.github/...`, which GitHub refuses. No workflow_run trigger: a run
+# started by workflow_dispatch never fires another's workflow_run (docs/lessons.md).
+name: Release extras
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag (v1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # The release this is for: the tag typed in; empty (and every other job skipped) when it isn't a release tag.
+  tag:
+    runs-on: ubuntu-22.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "'$TAG' isn't a release tag: nothing to add"
+            exit 0
+          fi
+          draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+          [ "$draft" = false ] || { echo "$TAG's release isn't published yet" >&2; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  appimage:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.tag.outputs.tag }}
+          persist-credentials: false
+      - name: Fetch the release's Linux binaries
+        run: |
+          dir=$PWD/target/release-bins
+          mkdir -p "$dir/bin"
+          for pkg in gpui-stack-app gpui-stack-cli; do
+            name=$pkg-x86_64-unknown-linux-gnu
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$dir" -p "$name.tar.xz" -p "$name.tar.xz.sha256"
+            (cd "$dir" && sha256sum -c "$name.tar.xz.sha256" && tar -xJf "$name.tar.xz")
+            find "$dir/$name" -maxdepth 1 -type f -perm -u+x -exec cp {} "$dir/bin/" \;
+          done
+          echo "GPUI_STACK_BIN_DIR=$dir/bin" >> "$GITHUB_ENV"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq desktop-file-utils
+      - name: Pack the AppImage
+        run: tools/appimage.sh build
+      - uses: actions/attest@v4
+        with:
+          subject-path: target/appimage/GPUI-Stack-*-x86_64.AppImage
+      # Also as GPUI-Stack-x86_64.AppImage, a name with no version, so
+      # releases/latest/download/GPUI-Stack-x86_64.AppImage is always the newest (the website's button and curl
+      # line). The same bytes, so the attestation above covers it.
+      - name: Add it to the release
+        run: |
+          cd target/appimage
+          cp GPUI-Stack-*-x86_64.AppImage GPUI-Stack-x86_64.AppImage
+          sha256sum GPUI-Stack-x86_64.AppImage > GPUI-Stack-x86_64.AppImage.sha256
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber GPUI-Stack-*x86_64.AppImage*
+
+  # The release page: what to download first, each file linked, then GitHub's own notes (every pull request with its
+  # author, first-time contributors, the compare link) in place of release-please's commit list, which CHANGELOG.md
+  # keeps. tools/macos-release.sh adds the macOS rows under the table's header.
+  notes:
+    needs: [tag, appimage]
+    if: needs.tag.outputs.tag != ''
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.tag.outputs.tag }}
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - name: Write the release notes
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          link() { echo "[$1]($url/$1)"; }
+          generated=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body)
+          cat > notes.md <<NOTES
+          ## Download
+
+          | System | |
+          | --- | --- |
+          | Linux, x86_64 | $(link "GPUI-Stack-$VERSION-x86_64.AppImage"), or $(link gpui-stack-app-x86_64-unknown-linux-gnu.tar.xz) and $(link gpui-stack-cli-x86_64-unknown-linux-gnu.tar.xz) |
+
+          Every file has a \`.sha256\`, and the Linux ones a build attestation (\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`).
+
+          $generated
+          NOTES
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md

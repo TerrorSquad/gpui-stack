@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=GPUI Stack
+Comment=Keep short notes, searchable and quick
+Exec=gpui-stack %u
+Icon=io.github.TerrorSquad.GpuiStack
+Terminal=false
+Categories=Utility;
+MimeType=x-scheme-handler/gpui-stack;
+StartupWMClass=gpui-stack

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · GPUI Stack</title>
+    <meta name="description" content="What GPUI Stack keeps on your computer, and exactly when it goes online." />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="canonical" href="https://terrorsquad.github.io/gpui-stack/privacy.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GPUI Stack" />
+    <meta property="og:title" content="Privacy · GPUI Stack" />
+    <meta property="og:description" content="What GPUI Stack keeps on your computer, and exactly when it goes online." />
+    <meta property="og:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+    <meta property="og:url" content="https://terrorsquad.github.io/gpui-stack/privacy.html" />
+    <meta property="og:image:alt" content="GPUI Stack: a fast, private notes app for Linux and macOS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28" /><span>GPUI Stack</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="./#features">Features</a></li>
+            <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="./#install">Install</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- yours: what your app keeps and every reason it goes online, each claim one a test holds -->
+    <main id="main" class="page">
+      <div class="wrap narrow">
+        <h1>Privacy</h1>
+        <p class="lede">
+          GPUI Stack is a desktop app with no account, no cloud and no server of its own. This page says what it
+          keeps and every reason it goes online.
+        </p>
+
+        <h2 id="on-your-computer">What stays on your computer</h2>
+        <p>Everything. GPUI Stack keeps it in its data folder:</p>
+        <ul>
+          <li>Your notes, in <code>notes.json</code>.</li>
+          <li>Your preferences (theme, accent, text size, keys), in <code>prefs.json</code>.</li>
+        </ul>
+        <p>
+          Nothing is uploaded or synced anywhere. If you want a copy elsewhere, you copy the folder yourself. Set
+          <code>GPUI_STACK_DATA_DIR</code> to keep it somewhere else.
+        </p>
+
+        <h2 id="on-screen">On screen</h2>
+        <ul>
+          <li>The window title is the app's name and never names the note you have open.</li>
+        </ul>
+
+        <h2 id="network">When GPUI Stack goes online</h2>
+        <p>
+          GPUI Stack sends no telemetry, analytics or crash reports, and as shipped it makes no network request at
+          all.
+        </p>
+        <!-- yours: when your app goes online (the update check once update::ENABLED is set and Settings has its
+             switch, off by default), list every case in a table:
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">When</th><th scope="col">What it requests</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>You turn on <strong>Check for updates</strong> (off at first)</td>
+                <td>The latest release's details from GitHub (<code>api.github.com</code>). Nothing about you is sent,
+                  and nothing is downloaded or installed.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        -->
+        <p>
+          A <code>gpui-stack://</code> link, from a web page or another program, only brings the window forward: it
+          never changes your notes by itself.
+        </p>
+
+        <h2 id="this-site">This website</h2>
+        <p>
+          This site is static HTML and one stylesheet. It uses no cookies, no analytics, no scripts and no third-party
+          fonts or embeds. The host that serves it may keep its own access logs.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <!-- yours: the licence and the contact address (SECURITY.md's) -->
+        <p>GPUI Stack is free software under the MIT or Apache-2.0 licence, at your option.</p>
+        <ul>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack/releases/latest">Releases</a></li>
+          <li><a href="mailto:security@example.org">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

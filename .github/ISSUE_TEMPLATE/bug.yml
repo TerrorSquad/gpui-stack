@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in GPUI Stack doesn't work as Help says it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. This form asks for nothing private: no notes, no file contents and no
+        screenshots of them. A security weakness goes through SECURITY.md instead, never here.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings › About shows it, or run `gpui-stack --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How GPUI Stack was installed
+      options:
+        - AppImage
+        - Homebrew
+        - Release archive
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: For example Fedora 41 (GNOME, Wayland) or macOS 15.2.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, one step a line.
+      placeholder: |
+        1. Open Notes
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed anything private from this report.
+          required: true

@@ -10,17 +10,14 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
+  # Linux only: macOS minutes are dear. The Mac build is checked where it is made, on a Mac
+  # (tools/macos-release.sh, `mise run check` there).
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # GPUI's build needs fontconfig and xcb/xkbcommon headers; lavapipe renders the screenshot test headless.
-      - if: runner.os == 'Linux'
-        run: |
+      - run: |
           sudo apt-get update
           sudo apt-get install -y libfontconfig-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers
       # Rust and the cargo tools come from mise.toml, so CI and every machine use the same versions.
@@ -37,7 +34,7 @@ jobs:
       - run: cargo deny check
       - run: cargo nextest run --workspace --no-tests=pass --profile ci
       # A screen that no longer matches tests/screens/linux/: its shot and <name>.diff.png (changes in red).
-      - if: failure() && runner.os == 'Linux'
+      - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-screens
