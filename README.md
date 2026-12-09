@@ -1,12 +1,28 @@
 # GPUI Stack
 
-A batteries-included starting point for a native desktop app in Rust: [GPUI](https://www.gpui.rs) through
-[gpui-kit](https://github.com/longbridge/gpui-kit), on Linux and macOS. Distilled from a real app, with the
-pieces every app needs wired up and tested. One small example feature (`notes`) shows the pattern to copy for your
-own domain.
+![The sample notes app, in the light theme](site/img/notes-light.png)
 
-> **Using this as a template?** Click **"Use this template"** on GitHub, then follow [`SETUP.md`](SETUP.md): one
-> rename command and it's yours.
+A batteries-included starting point for a native desktop app in Rust: [GPUI](https://www.gpui.rs) through
+[gpui-kit](https://github.com/longbridge/gpui-kit), on Linux and macOS. It's for anyone starting a GPUI app who
+would rather not discover the hard way what a real one needs. GPUI has little documentation and no starter project;
+this is the setup a shipped app ended up needing, with every piece wired up and tested, and one small example
+feature (`notes`) showing the pattern to copy for your own domain.
+
+**Extracted from [Mezzotint](https://github.com/TerrorSquad/mezzotint)**, a shipped GPUI app with more than 2,600
+tests: its QA tools, screenshot tests, release kit and the lessons in [`docs/lessons.md`](docs/lessons.md), without
+its domain.
+
+## Quick start
+
+Click **Use this template** on GitHub (or the same from a terminal, below), then follow [`SETUP.md`](SETUP.md): one
+rename command and it's yours.
+
+```sh
+gh repo create my-app --template TerrorSquad/gpui-stack --private --clone && cd my-app
+mise trust && mise install
+tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app
+mise run app
+```
 
 ## What's included
 
@@ -43,15 +59,6 @@ own domain.
   workarounds.
 - **Principles**: [`docs/principles.md`](docs/principles.md), how an app keeps many features and stays simple: the
   philosophy, and the pattern and test that hold each part.
-
-## Quick start
-
-```sh
-gh repo create my-app --template TerrorSquad/gpui-stack --private --clone && cd my-app
-mise trust && mise install
-tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app
-mise run app
-```
 
 ## Commands
 
