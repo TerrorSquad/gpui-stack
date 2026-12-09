@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# The AppImage: target/appimage/GPUI-Stack-<version>-x86_64.AppImage and its .sha256.
+#
+#   tools/appimage.sh            compiles `gpui-stack` and `gpui-stack-cli` (release) in an Ubuntu 22.04 container, so
+#                                glibc 2.35 is the floor whatever this machine runs, into target/linux-2204/ (kept:
+#                                reruns compile only what changed), then packs them here
+#   tools/appimage.sh build      the same where it runs (CI on ubuntu-22.04); with GPUI_STACK_BIN_DIR set it packs the
+#                                binaries found there (dist's, from the release) instead of compiling
+#   tools/appimage.sh metainfo   appstreamcli validate --pedantic on packaging/linux/ (appstream 1.0 or later: this
+#                                machine's, else an Ubuntu 24.04 container's)
+#   tools/appimage.sh pins       the tool and runtime are tagged releases with a SHA-256
+#   tools/appimage.sh in-2204 'cmd'  runs cmd in that 22.04 build image over this checkout
+#
+# appimagetool and the type 2 runtime are downloaded once from their pinned release addresses into
+# ~/.cache/gpui-stack/appimage/ ($XDG_CACHE_HOME) and checked against their pinned SHA-256 every time they are used.
+# AppDir: AppRun (a link to usr/bin/gpui-stack; the runtime sets $APPIMAGE, which --install-desktop writes into the
+# entry's Exec), usr/bin/{gpui-stack,gpui-stack-cli}, the desktop file and metainfo from packaging/linux/, the icon
+# under the app id. The Vulkan loader, Mesa and the X and Wayland libraries are the host's. No update information (no
+# zsync). Nothing is written on the user's machine on first run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+app_id=io.github.TerrorSquad.GpuiStack
+name=GPUI-Stack
+# pinned: a tagged release each, never `continuous`; a new pin's digest is GitHub's own for the asset
+# (`gh api repos/AppImage/appimagetool/releases/tags/<tag>`, `.assets[].digest`)
+tool_url=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+tool_sha=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+runtime_url=https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+runtime_sha=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/gpui-stack/appimage
+
+fail() { echo "appimage: $*" >&2; exit 1; }
+
+pins() {
+  local url sha
+  for url in "$tool_url" "$runtime_url"; do
+    [[ $url =~ ^https://github\.com/AppImage/[a-z0-9-]+/releases/download/[0-9.]+/[A-Za-z0-9._-]+$ ]] ||
+      fail "$url is not a pinned release"
+  done
+  for sha in "$tool_sha" "$runtime_sha"; do
+    [[ $sha =~ ^[0-9a-f]{64}$ ]] || fail "'$sha' is not a SHA-256"
+  done
+}
+
+# downloads once into the cache, and checks the digest every time it is used
+fetch() {
+  local url=$1 sha=$2 file
+  file=$cache/$(basename "$url")
+  if [ ! -f "$file" ]; then
+    mkdir -p "$cache"
+    curl -fsSL --retry 3 -o "$file.part" "$url"
+    mv "$file.part" "$file"
+  fi
+  echo "$sha  $file" | sha256sum -c --quiet - >&2 || { rm -f "$file"; fail "$file doesn't match its pinned SHA-256"; }
+  chmod +x "$file"
+  printf '%s' "$file"
+}
+
+# the AppDir from the binaries in $1, then the image
+pack() {
+  local bins=$1 version out=target/appimage dir=target/appimage/AppDir b
+  version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+  for b in gpui-stack gpui-stack-cli; do [ -x "$bins/$b" ] || fail "no $bins/$b"; done
+  rm -rf "$dir"
+  mkdir -p "$dir/usr/bin" "$dir/usr/share/applications" "$dir/usr/share/metainfo"
+  install -m755 "$bins/gpui-stack" "$bins/gpui-stack-cli" "$dir/usr/bin/"
+  ln -s usr/bin/gpui-stack "$dir/AppRun"
+  install -m644 "packaging/linux/$app_id.desktop" "$dir/usr/share/applications/"
+  install -m644 "packaging/linux/$app_id.metainfo.xml" "$dir/usr/share/metainfo/"
+  ln -s "usr/share/applications/$app_id.desktop" "$dir/$app_id.desktop"
+  # one scalable icon; appimagetool makes .DirIcon from it. Add PNG sizes here when the app has them.
+  install -Dm644 crates/app/assets/icon.svg "$dir/usr/share/icons/hicolor/scalable/apps/$app_id.svg"
+  ln -s "usr/share/icons/hicolor/scalable/apps/$app_id.svg" "$dir/$app_id.svg"
+  desktop-file-validate "$dir/usr/share/applications/$app_id.desktop"
+
+  local tool runtime image=$out/$name-$version-x86_64.AppImage
+  tool=$(fetch "$tool_url" "$tool_sha")
+  runtime=$(fetch "$runtime_url" "$runtime_sha")
+  rm -f "$image" "$image.sha256"
+  # Run without FUSE (a container has none): the tool from its own extracted copy. ARCH, or it reads the ELF and stops
+  # at two binaries. --no-appstream: `metainfo` validates with a newer appstream than the tool's. On GitHub Actions the
+  # tool would guess zsync update information from GITHUB_REPOSITORY: unset, there is none.
+  env -u GITHUB_ACTIONS -u GITHUB_REPOSITORY ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
+    "$tool" --no-appstream --runtime-file "$runtime" "$dir" "$image" >&2
+  (cd "$out" && sha256sum "$(basename "$image")" >"$(basename "$image").sha256")
+  echo "appimage: $image ($(du -h "$image" | cut -f1))"
+}
+
+metainfo() {
+  local p=packaging/linux
+  if command -v appstreamcli >/dev/null && appstreamcli --version | grep -q 'version: [1-9]'; then
+    appstreamcli validate --pedantic --no-net "$p/$app_id.metainfo.xml"
+    desktop-file-validate "$p/$app_id.desktop"
+  else
+    # 22.04's appstream (0.15) predates <developer>
+    docker run --rm -v "$PWD/$p":/p:ro ubuntu:24.04 bash -euc '
+      apt-get update -qq >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq appstream \
+        desktop-file-utils >/dev/null 2>&1
+      appstreamcli validate --pedantic --no-net /p/'"$app_id"'.metainfo.xml
+      desktop-file-validate /p/'"$app_id"'.desktop'
+  fi
+}
+
+# tools/smoke/Dockerfile on Ubuntu 22.04: the same packages and toolchain as the screenshot container's
+image() {
+  local ctx=target/appimage/image tag=gpui-stack-smoke-2204
+  mkdir -p "$ctx"
+  awk '/^\[/{p=($0=="[tools]")} p' mise.toml >"$ctx/mise.toml"
+  docker build -q --build-arg BASE=ubuntu:22.04 -t "$tag" -f tools/smoke/Dockerfile "$ctx" >/dev/null
+  printf '%s' "$tag"
+}
+
+# runs $1 (a bash script) in the 22.04 image over this checkout; what it builds lands in target/linux-2204/, handed
+# back to this machine's user. mise.local.toml is ignored there: a RUSTFLAGS in it (mold, say) isn't in the image.
+in_2204() {
+  local tag
+  tag=$(image)
+  mkdir -p target/linux-2204
+  docker run --rm -v "$PWD":/src -w /src -v gpui-stack-cargo:/root/.cargo/registry -e CI=1 \
+    -e CARGO_TARGET_DIR=/src/target/linux-2204 -e MISE_IGNORED_CONFIG_PATHS=/src/mise.local.toml \
+    "$tag" bash -euc "mise trust -q; trap 'chown -R $(id -u):$(id -g) /src/target/linux-2204' EXIT; $1"
+}
+
+# Both binaries, as dist builds them. A [[bin]] with required-features would need `--features` here too: cargo skips
+# it silently otherwise.
+compile='cargo build -q --release -p gpui-stack-app -p gpui-stack-cli --bins'
+
+case ${1:-} in
+  build)
+    pins
+    if [ -n "${GPUI_STACK_BIN_DIR:-}" ]; then
+      pack "$GPUI_STACK_BIN_DIR"
+    else
+      $compile
+      pack "${CARGO_TARGET_DIR:-target}/release"
+    fi
+    ;;
+  pins) pins ;;
+  metainfo) metainfo ;;
+  image) image ;;
+  in-2204) in_2204 "$2" ;;
+  "")
+    pins
+    metainfo
+    in_2204 "mise exec -- $compile"
+    pack target/linux-2204/release
+    ;;
+  *) fail "usage: tools/appimage.sh [build|metainfo|pins|image|in-2204 'cmd']" ;;
+esac

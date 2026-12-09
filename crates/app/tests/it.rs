@@ -13,5 +13,6 @@ mod look;
 mod palette;
 mod prefs;
 mod qa;
+mod release;
 mod undo;
 mod window;

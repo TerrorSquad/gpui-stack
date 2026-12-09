@@ -12,7 +12,8 @@
           "type": "toml",
           "path": "Cargo.lock",
           "jsonpath": "$.package[?(@.name.value === 'gpui-stack-app' || @.name.value === 'gpui-stack-core' || @.name.value === 'gpui-stack-cli')].version"
-        }
+        },
+        { "type": "generic", "path": "packaging/linux/io.github.TerrorSquad.GpuiStack.metainfo.xml" }
       ]
     }
   }

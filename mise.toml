@@ -55,6 +55,8 @@ run = [
   "cargo fmt --check",
   "taplo fmt --check",
   "typos",
+  # release.yml is dist's output: it fails when dist-workspace.toml and the workflow disagree
+  "dist generate --check",
   "cargo clippy --workspace --all-targets -- -D warnings",
   "cargo machete",
   "cargo deny check",

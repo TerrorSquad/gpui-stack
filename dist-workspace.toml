@@ -6,9 +6,20 @@ members = ["cargo:."]
 [dist]
 cargo-dist-version = "0.34.0"
 ci = "github"
-installers = ["shell"]
-targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu"]
+# Linux only: macOS minutes are dear, so the macOS app and the Homebrew cask are built on a Mac by
+# tools/macos-release.sh. No dist installer. release-extras.yml, run by hand once this workflow's release is out, adds
+# the AppImage and the release notes. Not dist's custom jobs (`global-artifacts-jobs`, `publish-jobs`): dist 0.34.0
+# writes them as `uses: $/.github/workflows/...`, which GitHub refuses, and release.yml is never edited by hand.
+targets = ["x86_64-unknown-linux-gnu"]
 install-path = "CARGO_HOME"
+# A .sha256 per file and a combined sha256.sum, a CycloneDX SBOM, the dependency list embedded in each binary
+# (cargo-auditable), and GitHub's build attestations.
+checksum = "sha256"
+cargo-cyclonedx = true
+cargo-auditable = true
+github-attestations = true
+# the Rust mise.toml pins in each build job (.github/build-setup.yml)
+github-build-setup = "../build-setup.yml"
 # release-please makes the GitHub release and tag; dist only adds the archives to it.
 create-release = false
 # release-please dispatches release.yml on its tag (a tag pushed with GITHUB_TOKEN triggers nothing by itself).
