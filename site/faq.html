@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FAQ · GPUI Stack</title>
+    <meta name="description" content="Short answers about GPUI Stack: platforms, cost, privacy and where your notes live." />
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="canonical" href="https://terrorsquad.github.io/gpui-stack/faq.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="GPUI Stack" />
+    <meta property="og:title" content="FAQ · GPUI Stack" />
+    <meta property="og:description" content="Short answers about GPUI Stack: platforms, cost, privacy and where your notes live." />
+    <meta property="og:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+    <meta property="og:url" content="https://terrorsquad.github.io/gpui-stack/faq.html" />
+    <meta property="og:image:alt" content="GPUI Stack: a fast, private notes app for Linux and macOS" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://terrorsquad.github.io/gpui-stack/og.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28" /><span>GPUI Stack</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="./#features">Features</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="faq.html" aria-current="page">FAQ</a></li>
+            <li><a href="./#install">Install</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- yours: the questions people ask about your app. Keep the macOS one while Mac builds are unsigned. -->
+    <main id="main" class="page faq">
+      <div class="wrap narrow">
+        <h1>FAQ</h1>
+        <p class="lede">Short answers. If yours isn't here, the README on GitHub goes into more detail.</p>
+
+        <details open>
+          <summary>What is GPUI Stack?</summary>
+          <div>
+            <p>
+              A desktop app for short notes. It keeps them in a folder on your computer and finds them as you type.
+              It is a native window written in Rust with GPUI, not a web page in a wrapper.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Which systems does it run on?</summary>
+          <div>
+            <p>
+              Linux (Wayland or X11) and macOS. Releases are built for Linux on x86_64 and for Macs with Apple Silicon
+              or Intel. On Linux the window draws through Vulkan, so you need a Vulkan driver; Mesa's works. There is
+              no Windows version.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>What does it cost?</summary>
+          <div>
+            <p>
+              Nothing. GPUI Stack is free software under the MIT or Apache-2.0 licence: you can use it, read the
+              source, change it and share it.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Why does macOS refuse to open it the first time?</summary>
+          <div>
+            <p>
+              Mac builds are not signed with an Apple Developer ID. Open the app once and dismiss the warning, then
+              in <strong>System Settings › Privacy &amp; Security</strong> click <strong>Open Anyway</strong>. macOS
+              remembers your choice, and after that it opens normally. Or run this in Terminal:
+            </p>
+            <pre><code>xattr -dr com.apple.quarantine "/Applications/GPUI Stack.app"</code></pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>Does it send anything about me anywhere?</summary>
+          <div>
+            <p>
+              No. There is no account, no telemetry and no crash reporting, and the app doesn't go online. The
+              <a href="privacy.html#network">privacy page</a> says so in full.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Where are my notes, and can I take them elsewhere?</summary>
+          <div>
+            <p>
+              In one JSON file in the app's data folder (<code>~/.local/share/gpui-stack</code> on Linux,
+              <code>~/Library/Application Support/gpui-stack</code> on macOS). Copy it, back it up or read it with any
+              program. <code>gpui-stack-cli --json ls</code> prints them all.
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>How do I update it?</summary>
+          <div>
+            <p>
+              On macOS, <code>brew upgrade --cask gpui-stack</code>. On Linux, download the AppImage again (the curl
+              lines on the <a href="./#install">install section</a> do it in place).
+            </p>
+          </div>
+        </details>
+
+        <details>
+          <summary>What is coming next?</summary>
+          <div>
+            <p>
+              Whatever people ask for most. Ideas and bug reports are welcome as
+              <a href="https://github.com/TerrorSquad/gpui-stack/issues">issues</a>; releases say what changed.
+              There are no promises with dates.
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <!-- yours: the licence and the contact address (SECURITY.md's) -->
+        <p>GPUI Stack is free software under the MIT or Apache-2.0 licence, at your option.</p>
+        <ul>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack/releases/latest">Releases</a></li>
+          <li><a href="mailto:security@example.org">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
