@@ -1,7 +1,7 @@
 ---
 name: app-kickoff
 description: >-
-  Use when starting a new app or product from an idea: brainstorming what to build, naming it, writing features,
+  Use when starting a new app or product from an idea, or looking for one worth building: brainstorming what to build, naming it, writing features,
   prioritising them into milestones or a roadmap, or planning "from idea to first release" before a repository
   exists ("I want to build an app for X", "plan the roadmap for my new app", "what should v1 of X be", "let's
   brainstorm app ideas"). Not for planning one feature or one milestone of an existing app (superpowers:writing-plans).
@@ -31,13 +31,22 @@ decision into the **Owner decides** list of the file, with your pick and the alt
 
 In this order:
 1. **For whom**: one person, concretely (what they use today, what annoys them).
-2. **The tasks**: the three or four things the app must make effortless, each a sentence starting with a verb.
-3. **Why better**: for that person, against the two or three apps they would otherwise use (name them; look them up).
-   If this line is weak, say so and stop: a cheap stop is a good outcome.
-4. **Promises**: what the app will never do (no account, no telemetry, nothing sent without a click, ...), each one
+2. **Demand**: who else has this problem, and how many. At least three independent signals from the last two years,
+   each a link with a one-line quote or paraphrase and its date: people asking for such an app ("is there an app
+   that…", "alternative to X"), people leaving an incumbent (a price rise, a move to subscription, a shutdown), a
+   favourite missing on Linux or macOS. Only links you actually opened or got from a search; never a remembered or
+   made-up one. Without web access, write **not checked** and put it first under **Owner decides**.
+3. **The tasks**: the three or four things the app must make effortless, each a sentence starting with a verb.
+4. **Why better**: for that person, against the two or three apps they would otherwise use (look each up: price,
+   platforms, open or not, last release).
+
+**Stop here, and say so plainly, when** demand has fewer than three signals, or a free, maintained app already
+serves that person well. Suggest the nearest unmet problem the search turned up instead. A cheap stop is a good
+outcome.
+5. **Promises**: what the app will never do (no account, no telemetry, nothing sent without a click, ...), each one
    something a test could hold.
-5. **The name check** (below), with its results.
-6. **Owner decides**.
+6. **The name check** (below), with its results.
+7. **Owner decides**.
 
 ### The name check
 
@@ -102,6 +111,8 @@ the repository from gpui-stack (`SETUP.md`, `tools/rename.sh`), then write M1's 
 | Thought | Instead |
 |---|---|
 | "The owner already named it" | A given name is a candidate. Run the check. |
+| "Obviously people want this" | Show three links from people who said so, or stop. |
+| "It's like X but native and faster" | Speed alone moves nobody off a free app that works: name what X's users are missing. |
 | "They said don't ask, so I'll skip the decisions list" | Decide, and list every decision under **Owner decides**. |
 | "M0: skeleton tonight" | Fold it into M1; M1 is used, not shown. |
 | "Every feature goes in v1" | The owner ticks the backlog; the roadmap holds only ticked lines. |
