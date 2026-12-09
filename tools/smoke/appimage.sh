@@ -86,7 +86,8 @@ entry=$XDG_DATA_HOME/applications/io.github.TerrorSquad.GpuiStack.desktop
 [ -f "$entry" ] || fail "no entry at $entry"
 desktop-file-validate "$entry" || fail "the entry doesn't validate"
 exec_line=$(sed -n 's/^Exec=//p' "$entry")
-[ "$exec_line" = "\"$app\" %u" ] || fail "the entry's Exec is '$exec_line', not \"$app\" %u"
+# bare: 22.04's xdg-open fallback can't run a quoted program (install::exec_arg quotes only when the path needs it)
+[ "$exec_line" = "$app %u" ] || fail "the entry's Exec is '$exec_line', not $app %u"
 handler=$(xdg-mime query default x-scheme-handler/gpui-stack)
 [ "$handler" = io.github.TerrorSquad.GpuiStack.desktop ] || fail "the gpui-stack:// handler is '$handler'"
 say "--install-desktop: Exec=$exec_line"

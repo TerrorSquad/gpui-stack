@@ -45,13 +45,41 @@ fn write(path: &Path, bytes: &[u8], done: &mut Done) -> io::Result<()> {
     Ok(())
 }
 
+/// One argument by the Desktop Entry spec's rules. A plain path goes in bare: xdg-open's own fallback (no desktop
+/// session, as in Ubuntu 22.04's) takes the Exec line's first word as the program, quotes and all, and fails on a
+/// quoted one. Anything else is in double quotes with `"`, `` ` ``, `$` and `\` escaped by a backslash, `%` doubled
+/// (it starts field codes), and then the string value's own escapes (`\\`, `\n`) on top.
+#[must_use]
+pub fn exec_arg(arg: &str) -> String {
+    if !arg.is_empty()
+        && arg
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/._+-,:@".contains(&b))
+    {
+        return arg.to_owned();
+    }
+    let mut quoted = String::from("\"");
+    for c in arg.chars() {
+        match c {
+            '"' | '`' | '$' | '\\' => {
+                quoted.push('\\');
+                quoted.push(c);
+            }
+            '%' => quoted.push_str("%%"),
+            _ => quoted.push(c),
+        }
+    }
+    quoted.push('"');
+    quoted.replace('\\', "\\\\").replace('\n', "\\n")
+}
+
 /// The desktop entry for `exe`.
 #[must_use]
 pub fn desktop_entry(exe: &Path) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName={APP_NAME}\nExec=\"{}\" %u\nIcon={APP_ID}\nTerminal=false\n\
+        "[Desktop Entry]\nType=Application\nName={APP_NAME}\nExec={} %u\nIcon={APP_ID}\nTerminal=false\n\
          Categories=Utility;\nMimeType=x-scheme-handler/{SCHEME};\nStartupWMClass={APP_SLUG}\n{MARK}\n",
-        exe.display()
+        exec_arg(&exe.to_string_lossy())
     )
 }
 

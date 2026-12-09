@@ -1,5 +1,5 @@
 use gpui_stack_app::install::{
-    APP_ID, MARK, SCHEME, desktop_entry, entry_program, info_plist, install_desktop, uninstall_desktop,
+    APP_ID, MARK, SCHEME, desktop_entry, entry_program, exec_arg, info_plist, install_desktop, uninstall_desktop,
 };
 use std::path::Path;
 
@@ -8,7 +8,7 @@ fn the_desktop_entry_opens_the_scheme_and_is_marked() {
     let e = desktop_entry(Path::new("/opt/x/gpui-stack"));
     assert!(e.contains(&format!("MimeType=x-scheme-handler/{SCHEME};")));
     assert!(e.lines().any(|l| l == MARK));
-    assert!(e.contains("Exec=\"/opt/x/gpui-stack\" %u"));
+    assert!(e.contains("Exec=/opt/x/gpui-stack %u"));
     assert!(info_plist("1.2.3").contains(&format!("<string>{SCHEME}</string>")));
 }
 
@@ -56,4 +56,17 @@ fn version_flag_prints_the_version() {
         String::from_utf8_lossy(&out.stdout),
         format!("gpui-stack {}\n", env!("CARGO_PKG_VERSION"))
     );
+}
+
+/// A plain path goes in bare (Ubuntu 22.04's xdg-open fallback fails on a quoted program); anything else is quoted
+/// and escaped by the Desktop Entry spec.
+#[test]
+fn exec_quotes_only_when_needed() {
+    assert_eq!(
+        exec_arg("/home/me/Apps/App-x86_64.AppImage"),
+        "/home/me/Apps/App-x86_64.AppImage"
+    );
+    assert_eq!(exec_arg("/Apps/My App"), "\"/Apps/My App\"");
+    assert_eq!(exec_arg("/a$b\"c%d"), r#""/a\\$b\\"c%%d""#);
+    assert_eq!(exec_arg(""), "\"\"");
 }
