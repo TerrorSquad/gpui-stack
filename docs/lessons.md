@@ -108,8 +108,10 @@ that shows the fix.
   libvulkan-dev`, and `mesa-vulkan-drivers` (lavapipe) to render headless.
 - **Flatpak refuses a wildcard inside a D-Bus name element** (`--own-name=org.kde.StatusNotifierItem-*`); a tray
   needs `--own-name=org.kde.*`.
-- **A `.app` from an archive is quarantined**: unsigned builds need right-click, Open on first launch (or
-  `xattr -dr com.apple.quarantine`), until you sign and notarise.
+- **A `.app` from an archive is quarantined, and since macOS 15 right-click › Open no longer gets past it.** An
+  unsigned app is opened once with System Settings › Privacy & Security › **Open Anyway** (after a first refused
+  launch), or `xattr -dr com.apple.quarantine /Applications/<App>.app`. Say so in the README, the cask's caveat and
+  the site until you sign and notarise.
 - **The release profile decides most of the binary's size**: fat LTO, one codegen unit and `strip` took a GPUI app
   from 180 MB to 104 MB (panics can still unwind). Hold it with a size check in CI so a dependency can't creep it up.
 - **Committed prebuilt artifacts (wasm fixtures) compared byte for byte differ with and without `rust-src`**: with it,
@@ -139,6 +141,39 @@ that shows the fix.
 - **A window-level platform setting belongs to that window.** Closing and reopening the window (from a tray or the
   Dock) makes a new one: apply such settings (macOS's hide from screen sharing, say) when a window attaches and
   again on its first frame.
+
+## Releasing and going public
+
+- **Check the name before it spreads.** Search domains, GitHub, crates.io, the app stores, similar apps and the
+  trademark registers before the name goes into crate names, the app id, the URL scheme and the keychain. A rename
+  after release touches all of them, and some (on-disk format labels, keychain entries, a plugin ABI) can never change
+  without breaking existing users: keep those under the old name and record which in an ADR.
+- **release-please starts at 1.0.0 unless told otherwise**: set `"initial-version": "0.1.0"` in
+  `release-please-config.json` before the first release PR.
+- **release-please's Cargo.lock `jsonpath` must name every workspace crate** that shares the version; a crate left
+  out keeps its old version in the lock, and a later `--locked` build of the tag fails.
+- **Don't build a release tag with `--locked` from a script** unless the lock on the tag is known current: the
+  release PR bumps `Cargo.toml` and the lock together only when the `jsonpath` above is complete.
+- **A workflow started by `workflow_dispatch` never fires another's `workflow_run`.** With every workflow started by
+  hand, chain them explicitly (`gh workflow run`, an `actions: write` permission) or run the next one by hand with
+  the tag as an input.
+- **A `RUSTFLAGS` in `mise.local.toml` (mold, say) replaces a script's own `RUSTFLAGS`**, silently. A script that
+  needs its flags (a reproducible wasm build) sets `CARGO_ENCODED_RUSTFLAGS`, which wins, joining with `\x1f`.
+- **Cargo skips a `[[bin]]` whose `required-features` are off** and says so only when it is named:
+  `cargo build --bin <name>` needs `--features <feature>` too.
+- **macOS's awk refuses a newline in a `-v` value.** Pass multi-line text to awk through the environment
+  (`ROWS=$rows awk '... ENVIRON["ROWS"] ...'`); GNU awk accepts both, so it only fails on the Mac.
+- **Give a release asset a version-less copy** (`App-x86_64.AppImage`) so
+  `https://github.com/<owner>/<repo>/releases/latest/download/<name>` is a link that never goes stale, for the site's
+  download button and a `curl` line.
+- **GitHub Pages' address follows the repository's name**: a rename moves the site, and the old address doesn't
+  redirect. Update every link to it (README, metainfo, the cask, the app's About) in the rename.
+- **Building macOS in CI is the dearest minute GitHub sells.** Build Linux in CI and the Mac release on a Mac with a
+  script (both architectures, the zips, their `.sha256`, the cask pushed to a tap) from the tag.
+- **A distribution's package registry can close to new accounts** (the AUR did): don't make a release depend on an
+  account you don't have yet. An AppImage, a tarball and a Homebrew tap need only GitHub.
+- **Before going public, scan the whole history** (gitleaks over every commit) and read what it finds; a secret that
+  was ever committed is rotated, not just deleted. Keep private notes in a separate private repository from day one.
 
 ## Filing upstream
 
