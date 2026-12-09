@@ -32,10 +32,16 @@ tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app
 | `"My App"` | the name people see: window title, menu, desktop entry, theme names |
 | `my-app` | the binary, crate prefix (`my-app-core`, `my-app-app`, `my-app-cli`), the URL scheme `my-app://`, folders, `MY_APP_*` variables |
 | `io.github.me.MyApp` | the desktop file and the macOS bundle id |
-| `me/my-app` | optional: the repository in links, the release config and the update check |
+| `me/my-app` | optional: the repository in links, the release config, the update check, the website's address (`me.github.io/my-app`) and the Homebrew tap (`me/tap`) |
 
-Then replace `crates/app/assets/icon.svg`, the copyright line in `LICENSE-MIT`, and the What's new entry in
-`crates/app/src/help.rs`. Review `git diff`, and commit.
+It also renames files whose path holds a name (`packaging/linux/<app id>.desktop`, `packaging/homebrew/my-app.rb.in`)
+and writes release files as `My-App-x86_64.AppImage`.
+
+Then replace `crates/app/assets/icon.svg` (and its copy `site/icon.svg`), the copyright line in `LICENSE-MIT`, the
+What's new entry in `crates/app/src/help.rs` (and the date of the metainfo's `<release>` with it), and the contact
+address `security@example.org` in `SECURITY.md`, `CODE_OF_CONDUCT.md` and `site/` (`grep -rn security@example.org`).
+The developer name in `packaging/linux/*.metainfo.xml` and every `<!-- yours: ... -->` in `site/` are yours to
+rewrite too. Review `git diff`, and commit.
 
 ## 4. Check it
 
@@ -66,11 +72,43 @@ simple as it grows, and [`docs/lessons.md`](docs/lessons.md) before fighting GPU
 
 ## 6. Releases
 
-Every workflow starts only by hand (Actions > Run workflow): `mise run check` and the pre-push hook are the gate.
-Run release-please to open a release PR from conventional commits; merge it and run release-please again, which tags
-the release and dispatches `release.yml` (cargo-dist), which attaches archives for macOS (Apple silicon and Intel)
-and Linux. To run CI on every push or pull request instead, add those triggers to `ci.yml`. Edit
-`dist-workspace.toml` (installers, Homebrew tap) and run `dist generate` after.
+Every workflow starts only by hand (Actions > Run workflow): `mise run check` and the pre-push hook are the gate. CI
+(`ci.yml`) runs on Linux only: macOS minutes are dear, and the Mac build is made on a Mac.
+
+1. Run **Release Please**: it opens a release PR from the conventional commits (the version in `Cargo.toml`,
+   `Cargo.lock` and the metainfo). Merge it, and run Release Please again: it tags the release and dispatches
+   `release.yml`.
+2. `release.yml` (dist, from `dist-workspace.toml`) builds the Linux archives of the app and the CLI with a
+   `.sha256` each, a CycloneDX SBOM, `cargo auditable` binaries and build attestations, on the Rust `mise.toml`
+   pins (`.github/build-setup.yml`). It is generated: after changing `dist-workspace.toml`, run `dist generate`
+   (`mise run check` fails when they disagree).
+3. Run **Release extras** with the tag: it packs that release's binaries into the AppImage
+   (`tools/appimage.sh build`), attests it, uploads it twice (`My-App-<version>-x86_64.AppImage` and the version-less
+   `My-App-x86_64.AppImage` the website links) with their `.sha256`, and writes the release notes.
+4. On a Mac, `tools/macos-release.sh v1.2.3`: builds both architectures from the tag, packs the `.app` zips with
+   their `.sha256`, adds the macOS rows to the notes, and pushes the cask (`packaging/homebrew/*.rb.in`, filled) to
+   `<owner>/homebrew-tap`. Make that repository once, empty, before the first release.
+
+Locally: `mise run appimage` builds the AppImage in an Ubuntu 22.04 container (glibc 2.35 is the floor) and
+`mise run appimage-smoke` runs it under Xvfb on Ubuntu 22.04 and Debian 12. Both need Docker.
 
 The update check (`crates/core/src/update.rs`) ships off. To turn it on: set `ENABLED`, check `RELEASES_URL`, add
 an HTTP client of your choice for the one GET, and a switch in Settings (off by default).
+
+## 7. Going public
+
+In this order (the why is in [`docs/lessons.md`](docs/lessons.md), "Releasing and going public"):
+
+1. **History scan.** `mise run scrub` scans every commit of every ref (secrets, personal paths, emails, big blobs,
+   images) into `target/scrub/`. Read `summary.txt`, then the details. A secret that was ever committed is rotated,
+   not only deleted.
+2. **Contact address.** Replace `security@example.org` everywhere (step 3 above) with one you read; turn on private
+   vulnerability reporting in the repository's Settings > Security.
+3. **Site and Pages.** Rewrite every `<!-- yours: ... -->` in `site/`, remake `site/og.png` (`site/README.md`), set
+   Settings > Pages > Source to "GitHub Actions", then run the `pages` workflow.
+4. **Repository settings.** Make it public; set the description, the website link and the topics; upload
+   `site/og.png` as the social preview; protect `main`.
+5. **First release.** Steps 1 to 4 of Releases above. The cask and the site's download links only work once the
+   repository and its release are public.
+6. **Install both on real machines.** The AppImage with the site's `curl` lines on a Linux desktop, the cask with
+   `brew install --cask` on a Mac (Open Anyway the first time); open a `my-app://` link in each.
