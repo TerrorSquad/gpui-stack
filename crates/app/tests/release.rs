@@ -82,3 +82,19 @@ fn packaging_matches_the_app() {
         "the newest release is What's new's newest date"
     );
 }
+
+/// The one contact address (SETUP.md: replace it before going public) is the same in every file that names one.
+const CONTACT: &str = "security@example.org";
+
+#[test]
+fn one_contact_everywhere() {
+    for path in [
+        "SECURITY.md",
+        "CODE_OF_CONDUCT.md",
+        "site/index.html",
+        "site/faq.html",
+        "site/privacy.html",
+    ] {
+        assert!(repo_file(path).contains(CONTACT), "{path} doesn't name {CONTACT}");
+    }
+}
