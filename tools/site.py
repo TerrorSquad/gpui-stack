@@ -147,6 +147,7 @@ def shell(title, description, path, body, current=None, wrap="wrap narrow", look
 
     links = "\n".join(nav(h, w) for h, w in look["nav"])
     footer = look["footer"].replace("{up}", up)
+    light, dark = look.get("colours", ("#f6f3ec", "#0e131b"))
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -154,8 +155,8 @@ def shell(title, description, path, body, current=None, wrap="wrap narrow", look
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{html.escape(full)}</title>
     <meta name="description" content="{html.escape(description)}" />
-    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="{light}" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="{dark}" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="{up}icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="{up}style.css" />
     <script src="{up}theme.js"></script>
