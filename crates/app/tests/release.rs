@@ -124,8 +124,45 @@ fn pages_publishes_the_homepage_only_here() {
     assert!(yml.contains(r#"if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then"#));
     assert!(yml.contains("path: ${{ steps.folder.outputs.path }}"));
     assert!(
-        yml.contains("cp -r site homepage/app"),
+        yml.contains("python3 homepage/build.py --app homepage/app"),
         "the sample's site under app/, where the homepage's stubs send Help"
     );
     assert!(repo_file("tools/rename.sh").contains("git rm -rq homepage"));
+}
+
+/// On the homepage, app/ is site/ with a bar on every page saying it's the starter website; site/ itself never has
+/// it, so an app made from the template doesn't either.
+#[test]
+fn app_exhibit_bar_only_on_the_homepage() {
+    const BAR: &str = r#"class="gs-exhibit" role="note""#;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let build = root.join("homepage/build.py");
+    if !build.exists() {
+        return; // an app made from the template: no homepage
+    }
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("homepage-app");
+    let ok = std::process::Command::new("python3")
+        .arg(&build)
+        .arg("--app")
+        .arg(&out)
+        .status()
+        .expect("python3");
+    assert!(ok.success());
+    let mut pages = 0;
+    for (dir, has) in [(out, true), (root.join("site"), false)] {
+        let mut stack = vec![dir];
+        while let Some(d) = stack.pop() {
+            for e in std::fs::read_dir(&d).unwrap() {
+                let p = e.unwrap().path();
+                if p.is_dir() {
+                    stack.push(p);
+                } else if p.extension().is_some_and(|x| x == "html") {
+                    let text = std::fs::read_to_string(&p).unwrap();
+                    assert_eq!(text.matches(BAR).count(), usize::from(has), "{}", p.display());
+                    pages += usize::from(has);
+                }
+            }
+        }
+    }
+    assert!(pages >= 5, "only {pages} pages under app/");
 }
