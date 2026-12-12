@@ -18,8 +18,7 @@ on-disk labels can never change. A name the owner already gave is a candidate, n
 
 ## Where the files go
 
-`<notes>/<app>/`, where `<notes>` is the owner's private notes repository (TerrorSquad's is
-`~/Projects/drafting-table`; ask if unknown). Never inside the app's public repository.
+`<notes>/<app>/`, where `<notes>` is the owner's private notes repository (ask where it is if unknown). Never inside the app's public repository.
 
 ## The stages
 
