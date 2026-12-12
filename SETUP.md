@@ -76,17 +76,18 @@ Every workflow starts only by hand (Actions > Run workflow): `mise run check` an
 (`ci.yml`) runs on Linux only: macOS minutes are dear, and the Mac build is made on a Mac.
 
 1. Run **Release Please**: it opens a release PR from the conventional commits (the version in `Cargo.toml`,
-   `Cargo.lock` and the metainfo). Merge it, and run Release Please again: it tags the release and dispatches
-   `release.yml`.
+   `Cargo.lock` and the metainfo, and the metainfo's date on the PR's branch; before 1.0 a breaking change bumps
+   the minor version). Merge it, and run Release Please again: it tags the release and dispatches `release.yml`.
 2. `release.yml` (dist, from `dist-workspace.toml`) builds the Linux archives of the app and the CLI with a
    `.sha256` each, a CycloneDX SBOM, `cargo auditable` binaries and build attestations, on the Rust `mise.toml`
    pins (`.github/build-setup.yml`). It is generated: after changing `dist-workspace.toml`, run `dist generate`
    (`mise run check` fails when they disagree).
 3. Run **Release extras** with the tag: it packs that release's binaries into the AppImage
    (`tools/appimage.sh build`), attests it, uploads it twice (`My-App-<version>-x86_64.AppImage` and the version-less
-   `My-App-x86_64.AppImage` the website links) with their `.sha256`, and writes the release notes.
+   `My-App-x86_64.AppImage` the website links) with their `.sha256`, and writes the release notes (with the macOS
+   rows when the Mac zips are already there: steps 3 and 4 run in either order).
 4. On a Mac, `tools/macos-release.sh v1.2.3`: builds both architectures from the tag, packs the `.app` zips with
-   their `.sha256`, adds the macOS rows to the notes, and pushes the cask (`packaging/homebrew/*.rb.in`, filled) to
+   their `.sha256`, adds the macOS rows to the notes (unless they're there), and pushes the cask (`packaging/homebrew/*.rb.in`, filled) to
    `<owner>/homebrew-tap`. Make that repository once, empty, before the first release.
 
 Locally: `mise run appimage` builds the AppImage in an Ubuntu 22.04 container (glibc 2.35 is the floor) and
