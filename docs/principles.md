@@ -29,8 +29,8 @@ what each one costs, and whether this template already has it.
    it is doing; the UI thread never waits on disk or network.
 9. **Plain words, one word per thing.** The person's words, not the code's. Sentence case, verbs on buttons, an
    error that says what happened and what to do.
-10. **Help is generated from the code**, so it can't drift: keys, labels, reference tables and what's new come from
-   the same tables the window reads.
+10. **Help can't drift from the window**: the guide is Markdown on the website, but every label it bolds is checked
+   against the code, keys come from the same table the window reads, and What's new is the changelog.
 11. **Calm and private by default.** No pop-ups, no notifications, nothing personal in the title or the logs,
    motion that obeys "reduce motion", colour used sparingly.
 12. **Fail clearly, lose nothing.** A file that doesn't read is an error, never replaced with a default; writes are
@@ -47,9 +47,9 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
 ### One way to do each thing
 
 - **Action registry.** Every user action is one row: id, label, sentence, keys, icon, where it applies. Key
-  bindings, the menu bar, toolbar tooltips, the palette, right-click menus and Help's cheat-sheet all read it, and
+  bindings, the menu bar, toolbar tooltips, the palette, right-click menus and Settings' Keys all read it, and
   user key overrides are saved against its ids. A new action is a row first. Guard: every action listed or keyed,
-  Help names keys only through the registry. Template: *has it* (ADR 0004).
+  text in the app names keys only through the registry. Template: *has it* (ADR 0004).
 - **One menu table for every system.** macOS draws a menu bar; Linux has none. Build both the Mac menu bar and an
   in-window menu (a button and F10) from one table, so a command added once reaches both. Guard: the in-window menu's
   rows compare equal to the table's. Template: the menu bar *has it*; the Linux menu, *add when* you ship on Linux
@@ -66,7 +66,7 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
   window shows goes through one filter, and each listing function is classified as filtered or not. Guard: a test
   that fails when a new listing hasn't picked a side; a marks file that won't read hides everything. Template: *add
   when* you add hiding.
-- **Reuse the highlight.** A guided tour walks over the same named anchors and ring as Help's "show me", rather
+- **Reuse the highlight.** A guided tour walks over the same named anchors and ring as a "show me" link, rather
   than a second overlay. Template: *add when* you add either.
 
 ### Reach without sprawl
@@ -155,7 +155,7 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
 
 ### Plain words
 
-- **Copy lint.** Labels, Help and What's new are checked for sentence case, `…` exactly on actions that open a
+- **Copy lint.** Labels are checked for sentence case, `…` exactly on actions that open a
   dialog, and banned words with what to say instead. Mezzotint also checked verb-first buttons (with a list of
   nouns allowed) and **synonyms**: one word per thing, so "recovery key" can't also appear as "library key".
   Strings built at runtime (errors, toasts) are kept to the same words by hand. Template: *has* case, `…` and
@@ -163,16 +163,22 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
 - **Errors in plain words.** An I/O error becomes "The disk is full", not an errno; a parser's position becomes the
   word it stopped at. Guard: fault tests read the message shown. Template: *add* with fault tests (below).
 
-### Help from code
+### Help that can't drift
 
-- **Topics as data, keys filled in.** Help never writes a key out: `{key:<action id>}` is filled with what is bound
-  now, overrides included. Template: *has it*.
-- **Labels Help names exist.** A screen label a topic names is bold, and a test checks each bold label is drawn on
-  some screen, so a renamed button breaks Help's build, not the reader. "Show me" anchors are checked the same way.
-  Template: *has* the bold convention (`named_labels`); *add* the drawn-on-screen check.
+- **The guide on the website, in Markdown.** Help used to be Rust: topics in a table, a Help screen with its own
+  search, a What's new list. Mezzotint moved it to Markdown pages built into its website, as editors such as Zed
+  do: edited and reviewed as prose, no rebuild of the app, and the window opens a page on a click through one
+  opener. Template: *has it* (ADR 0007, `tools/site.py`, `site.rs`).
+- **Labels the guide names exist.** A screen label the guide names is bold, and a test checks each bold label is a
+  label the code draws, so a renamed button breaks the build, not the reader. Template: *has it*
+  (`guide_labels_exist`).
+- **Keys never written out in the app.** Text in the window names an action, `{key:<action id>}`, filled with what
+  is bound now, overrides included; the guide writes the default keys. Template: *has* `fill_keys`.
 - **Reference tables from tables.** A search syntax table comes from the parser's field list; a CLI page is checked
   against the CLI's commands. Template: *add when* you have either.
-- **What's new.** Every user-visible change adds one plain line, newest first. Template: *has it*.
+- **What's new is the changelog.** The website builds it from the conventional commits, each release led by a few
+  lines for people written on the release pull request; after an update the app shows "Updated to <version>" once,
+  with a link to them. Template: *has it*.
 
 ### Calm and private
 

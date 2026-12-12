@@ -24,7 +24,8 @@ agents, and it holds every rule in detail. Where the two seem to disagree, ask i
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(core): …`, `fix(app): …`).
 - **Significant decisions** are recorded as an ADR in [docs/adr/](docs/adr/README.md).
 - **Every behaviour gets a test.** Comments say why, in plain English.
-- **Every visible change** updates its Help topic and gets a plain line in `WHATS_NEW` (`crates/app/src/help.rs`).
+- **Every visible change** updates its guide page in `docs/guide/` (then `mise run site`); the changelog is What's
+  new.
 - **Every user action** is a row in the action registry (`crates/app/src/actions.rs`), and every change goes through
   one `Edit` with its undo.
 - **Dependencies** must be under a licence on `deny.toml`'s list (checked by `cargo deny` in `mise run check`).
