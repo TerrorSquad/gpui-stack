@@ -20,6 +20,9 @@ use std::sync::Arc;
 const PIXEL_TOLERANCE: u8 = 24;
 /// More changed pixels than this share fails the shot: a moved button or a new label is far more.
 const CHANGED_SHARE: f64 = 0.002;
+/// The share of changed pixels past which `GPUI_STACK_SHOTS=update` writes a new approved copy (about 200 pixels of a
+/// 1024x700 shot): below the check's `CHANGED_SHARE`, so a change the check lets through still gets approved.
+const UPDATE_SHARE: f64 = 0.0003;
 /// Frames a screen gets to settle before its shot.
 const SETTLE: usize = 8;
 
@@ -182,8 +185,10 @@ fn compare_baseline(name: &str, img: &RgbaImage) {
         diff.put_pixel(x, y, if off { image::Rgb([255, 0, 0]) } else { faded });
     }
     let share = f64::from(changed) / f64::from(img.width() * img.height());
-    // within the tolerance the approved copy stays as it is, so an update run changes only screens that changed
-    if share > CHANGED_SHARE && update {
+    // within the tolerance the approved copy stays as it is: a clock in the text or an antialiasing step never
+    // rewrites a file. An update run approves at a lower share than a check fails at, so a small real change (a
+    // word, one new button) is written and reviewed, not left stale under the check's tolerance
+    if share > UPDATE_SHARE && update {
         approve();
     } else if share > CHANGED_SHARE {
         let diff_path = out_dir().join(name.replace(".png", ".diff.png"));
