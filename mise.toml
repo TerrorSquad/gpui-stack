@@ -20,8 +20,9 @@ cargo-dist = "0.34.0"
 "aqua:gitleaks/gitleaks" = "8.30.1"
 
 [env]
-# sccache wraps rustc locally. Not under CI or the screenshot container: no cache survives there to reuse.
-RUSTC_WRAPPER = "{% if env.CI %}{% else %}sccache{% endif %}"
+# sccache wraps rustc locally. Not under CI: no cache survives there to reuse. The screenshot container sets
+# GPUI_STACK_SCCACHE and a shared cache volume (tools/smoke/linux.sh).
+RUSTC_WRAPPER = "{% if env.CI and not env.GPUI_STACK_SCCACHE %}{% else %}sccache{% endif %}"
 
 [tasks.dev]
 description = "Run the CLI: mise run dev -- ls"
