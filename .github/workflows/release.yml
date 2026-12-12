@@ -134,6 +134,9 @@ jobs:
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             echo "$HOME/.cargo/bin" >> $GITHUB_PATH
           fi
+      - name: "Name the build's commit"
+        run: "echo \"GPUI_STACK_BUILD_COMMIT=$GITHUB_SHA\" >> \"$GITHUB_ENV\""
+        shell: "bash"
       - name: "Use the pinned Rust"
         run: |
           v=$(sed -n 's/^rust = { version = "\([^"]*\)".*/\1/p' mise.toml)

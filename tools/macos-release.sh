@@ -36,6 +36,9 @@ rust=$(sed -n 's/^rust = { version = "\([^"]*\)".*/\1/p' "$work/src/mise.toml")
 rustup toolchain install "$rust" --profile minimal --no-self-update \
   --target aarch64-apple-darwin --target x86_64-apple-darwin
 export RUSTUP_TOOLCHAIN=$rust
+# the commit Settings › About shows
+GPUI_STACK_BUILD_COMMIT=$(git rev-parse "$tag^{commit}")
+export GPUI_STACK_BUILD_COMMIT
 
 # Not --locked, like dist's Linux build: every dependency stays as Cargo.lock pins it, but a lock whose workspace
 # crates lag the tag's version (release-please's jsonpath missing a crate) is brought up to date in place instead of

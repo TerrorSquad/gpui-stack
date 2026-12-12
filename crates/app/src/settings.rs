@@ -179,6 +179,15 @@ fn keys(window: &Window, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
+/// The commit this build was made from (`GPUI_STACK_BUILD_COMMIT`, set by the release builds), or "local build".
+#[must_use]
+pub fn build() -> &'static str {
+    option_env!("GPUI_STACK_BUILD_COMMIT")
+        .map(str::trim)
+        .filter(|c| !c.is_empty())
+        .unwrap_or("local build")
+}
+
 /// The crates the app is built with and their licences (`mise run licences`; `third_party_lists_every_crate`).
 pub const THIRD_PARTY: &str = include_str!("../assets/third-party.txt");
 
@@ -252,6 +261,7 @@ fn about(app: &GpuiStackApp, cx: &mut Context<GpuiStackApp>) -> AnyElement {
                 .gap_1()
                 .child(chrome::section_title(gpui_stack_core::APP_NAME))
                 .child(format!("Version {}", env!("CARGO_PKG_VERSION")))
+                .child(chrome::meta(format!("Build: {}", build()), cx))
                 .child(chrome::meta(format!("Licence: {}", env!("CARGO_PKG_LICENSE")), cx))
                 .child(chrome::meta(check, cx)),
         )

@@ -86,7 +86,7 @@ run = [
   # the guide's pages (and the template's homepage) are what their Markdown makes, and their links lead somewhere
   "python3 tools/site.py --check",
   # release.yml is dist's output: it fails when dist-workspace.toml and the workflow disagree
-  "dist generate --check",
+  "tools/check-dist.sh",
   "cargo clippy --workspace --all-targets -- -D warnings",
   "cargo machete",
   "cargo deny check",
