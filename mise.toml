@@ -12,6 +12,8 @@ rust = { version = "1.100.1", components = "rustfmt,clippy" }
 "aqua:mozilla/sccache" = "0.20.1"
 # Release builds (dist-workspace.toml).
 cargo-dist = "0.34.0"
+# The third-party licence list (about.toml, tools/licences.sh -> crates/app/assets/third-party.txt).
+"github:EmbarkStudios/cargo-about" = "0.9.3"
 # Secret scanning: the pre-commit hook, `check` and the history scan (tools/scrub/).
 "aqua:gitleaks/gitleaks" = "8.30.1"
 
@@ -50,6 +52,10 @@ run = "tools/fuzz.sh"
 [tasks.site]
 description = "The website's guide and What's new from docs/guide/ and CHANGELOG.md (tools/site.py); preview: python3 -m http.server -d site"
 run = "python3 tools/site.py"
+
+[tasks.licences]
+description = "The third-party licence list Settings › About shows, from Cargo.lock (cargo-about): crates/app/assets/third-party.txt"
+run = "tools/licences.sh"
 
 [tasks.rename]
 description = "Make the template yours: mise run rename -- \"My App\" my-app io.github.me.MyApp"

@@ -17,6 +17,9 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
 - `mise run site` (`tools/site.py`): the guide's pages from `docs/guide/*.md` and What's new from `CHANGELOG.md` and
   `docs/whats-new.md` into `site/` (and the template's `homepage/` while it exists); `--check`, in `check`, fails on
   a stale page or a broken link. Preview: `python3 -m http.server -d site`.
+- `mise run licences` (`tools/licences.sh`, cargo-about over `about.toml` and `about.hbs`): the third-party list
+  Settings › About shows, `crates/app/assets/third-party.txt`; run it after a dependency changes
+  (`third_party_lists_every_crate` fails while it is stale).
 - `mise run monkey`: long seeded walks. `mise run fuzz -- <target> [seconds]`: nightly, from rustup.
 - Hooks (`forge install`): pre-commit runs `cargo fmt`; pre-push (`tools/pre-push.sh`) skips the tests when HEAD's
   tree is the one `check` stamped, else runs nextest's `prepush` profile.

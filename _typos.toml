@@ -1,6 +1,7 @@
 # typos (crate-ci/typos): spelling in code, Help text and docs. Run by `mise run check` and CI.
 [files]
-extend-exclude = ["*.snap", "*.png"]
+# third-party.txt: other people's licence texts and crate names, generated (tools/licences.sh)
+extend-exclude = ["*.snap", "*.png", "crates/app/assets/third-party.txt"]
 
 [default.extend-words]
 # flate2, the deflate crate (docs/lessons.md)

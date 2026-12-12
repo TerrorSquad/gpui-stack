@@ -146,3 +146,15 @@ fn reset_appearance_puts_back_defaults_and_undo_brings_them_back(cx: &mut TestAp
         "Undo puts the replaced values back"
     );
 }
+
+#[gpui_kit::test]
+fn about_lists_third_party_licences(cx: &mut TestAppContext) {
+    use gpui_stack_app::actions::OpenAbout;
+    let d = tempfile::tempdir().unwrap();
+    let (view, cx) = start(cx, d.path());
+    dispatch(cx, OpenAbout);
+    crate::common::click(cx, "about-third-party");
+    assert!(view.read_with(cx, |a, _| a.third_party));
+    crate::common::click(cx, "about-third-party");
+    assert!(view.read_with(cx, |a, _| !a.third_party), "and hides again");
+}

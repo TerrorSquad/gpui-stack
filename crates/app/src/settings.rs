@@ -6,11 +6,14 @@ use crate::app::{GpuiStackApp, Screen, SettingsPage};
 use crate::chrome;
 use crate::look::{Accent, TextSize, ThemePref};
 use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div,
 };
+use gpui_kit::{SharedString, rems, uniform_list};
 use gpui_stack_core::update;
+use std::sync::LazyLock;
 
 /// A boxed list's row: the setting's name on the left, its control on the right.
 fn row(id: &'static str, label: &'static str, control: impl IntoElement, cx: &App) -> AnyElement {
@@ -176,7 +179,63 @@ fn keys(window: &Window, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn about(app: &GpuiStackApp, cx: &App) -> AnyElement {
+/// The crates the app is built with and their licences (`mise run licences`; `third_party_lists_every_crate`).
+pub const THIRD_PARTY: &str = include_str!("../assets/third-party.txt");
+
+/// The widest line of the third-party list, in characters; a longer one is broken at a space.
+const LINE: usize = 100;
+
+/// `text`'s lines, each longer one broken at spaces (or, with none, by characters) into lines of at most `LINE`.
+#[must_use]
+pub fn wrap(text: &str) -> Vec<SharedString> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let mut rest = line.trim_end();
+        while rest.chars().count() > LINE {
+            let cut = rest.char_indices().nth(LINE).map_or(rest.len(), |(i, _)| i);
+            let at = rest[..cut].rfind(' ').filter(|&i| i > 0).unwrap_or(cut);
+            out.push(SharedString::from(rest[..at].to_string()));
+            rest = rest[at..].trim_start();
+        }
+        out.push(SharedString::from(rest.to_string()));
+    }
+    out
+}
+
+/// The third-party list, made once, in a scrolling box under About's rows.
+fn third_party(cx: &App) -> AnyElement {
+    static LINES: LazyLock<Vec<SharedString>> = LazyLock::new(|| wrap(THIRD_PARTY));
+    let theme = cx.theme();
+    let lines: &'static [SharedString] = &LINES;
+    div()
+        .id("third-party")
+        .h(rems(24.))
+        .flex()
+        .flex_col()
+        .p_2()
+        .rounded(theme.radius)
+        .border_1()
+        .border_color(theme.border)
+        .bg(theme.background)
+        .child(
+            uniform_list("third-party-lines", lines.len(), move |range, _, _: &mut App| {
+                range
+                    .map(|i| {
+                        div()
+                            .font_family("monospace")
+                            .text_size(rems(0.8125))
+                            .whitespace_nowrap()
+                            .child(lines[i].clone())
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .flex_1()
+            .min_h_0(),
+        )
+        .into_any_element()
+}
+
+fn about(app: &GpuiStackApp, cx: &mut Context<GpuiStackApp>) -> AnyElement {
     let check = if update::ENABLED {
         "Checks for a newer version once a day, when turned on."
     } else {
@@ -216,8 +275,26 @@ fn about(app: &GpuiStackApp, cx: &App) -> AnyElement {
                         .disabled(app.prefs.hints_seen.is_empty()),
                     cx,
                 ),
+                row(
+                    "row-third-party",
+                    "Third-party licences",
+                    chrome::row_action(
+                        "about-third-party",
+                        if app.third_party {
+                            "Hide licences"
+                        } else {
+                            "Show licences"
+                        },
+                    )
+                    .on_click(cx.listener(|app, _, _, cx| {
+                        app.third_party = !app.third_party;
+                        cx.notify();
+                    })),
+                    cx,
+                ),
             ],
             cx,
         ))
+        .when(app.third_party, |d| d.child(third_party(cx)))
         .into_any_element()
 }

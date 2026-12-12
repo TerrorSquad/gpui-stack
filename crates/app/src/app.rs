@@ -76,6 +76,8 @@ pub struct GpuiStackApp {
     /// Appearance's values a **Reset to defaults** replaced, while its toast is the newest change: Undo puts them
     /// back (not an edit, so not on the undo stack).
     pub reset: Option<crate::look::Look>,
+    /// Settings › About shows the third-party licence list (memory only).
+    pub third_party: bool,
     /// Something went wrong that the owner should know (a file that wouldn't read or write).
     pub problem: Option<String>,
     pub search: Entity<InputState>,
@@ -168,6 +170,7 @@ impl GpuiStackApp {
             undo: History::default(),
             toast: None,
             reset: None,
+            third_party: false,
             problem,
             search,
             title,
