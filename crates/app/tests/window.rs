@@ -117,3 +117,32 @@ fn toolbar_count_whole_or_gone(cx: &mut TestAppContext) {
         }
     }
 }
+
+#[gpui_kit::test]
+fn reset_appearance_puts_back_defaults_and_undo_brings_them_back(cx: &mut TestAppContext) {
+    use gpui_stack_app::app::SettingsPage;
+    use gpui_stack_app::look::{Look, ThemePref};
+    let d = tempfile::tempdir().unwrap();
+    let (view, cx) = start(cx, d.path());
+    cx.update(|window, cx| {
+        view.update(cx, |app, cx| {
+            app.go(Screen::Settings(SettingsPage::Appearance), window, cx);
+        });
+    });
+    frames(cx);
+    crate::common::click(cx, "settings-reset");
+    assert!(
+        view.read_with(cx, |a, _| a.reset.is_none()),
+        "nothing to reset at the defaults"
+    );
+    crate::common::click(cx, "theme-Dark");
+    assert_eq!(view.read_with(cx, |a, _| a.prefs.appearance.theme), ThemePref::Dark);
+    crate::common::click(cx, "settings-reset");
+    assert_eq!(view.read_with(cx, |a, _| a.prefs.appearance.clone()), Look::default());
+    dispatch(cx, Undo);
+    assert_eq!(
+        view.read_with(cx, |a, _| a.prefs.appearance.theme),
+        ThemePref::Dark,
+        "Undo puts the replaced values back"
+    );
+}

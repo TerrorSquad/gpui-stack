@@ -73,6 +73,9 @@ pub struct GpuiStackApp {
     pub undo: History,
     /// What the last edit did, with Undo beside it.
     pub toast: Option<String>,
+    /// Appearance's values a **Reset to defaults** replaced, while its toast is the newest change: Undo puts them
+    /// back (not an edit, so not on the undo stack).
+    pub reset: Option<crate::look::Look>,
     /// Something went wrong that the owner should know (a file that wouldn't read or write).
     pub problem: Option<String>,
     pub search: Entity<InputState>,
@@ -164,6 +167,7 @@ impl GpuiStackApp {
             selected: None,
             undo: History::default(),
             toast: None,
+            reset: None,
             problem,
             search,
             title,
@@ -197,6 +201,7 @@ impl GpuiStackApp {
     /// Applies one edit: the notes change, its inverse is recorded for undo, a toast says what it did, and the notes
     /// are saved off the UI thread. Every change the window makes goes through here.
     pub fn apply_edit(&mut self, edit: Edit, cx: &mut Context<Self>) {
+        self.reset = None;
         let label = edit.describe();
         match edit.apply(&mut self.notes) {
             Ok(inverse) => {
@@ -320,7 +325,27 @@ impl GpuiStackApp {
         self.select(next, window, cx);
     }
 
+    /// Settings › Appearance's **Reset to defaults**: the look a new data folder has, through the rows' own setter;
+    /// the toast's Undo (or the Undo key while it shows) puts back what it replaced.
+    pub fn reset_appearance(&mut self, cx: &mut Context<Self>) {
+        let fresh = crate::look::Look::default();
+        if self.prefs.appearance == fresh {
+            return;
+        }
+        self.reset = Some(std::mem::replace(&mut self.prefs.appearance, fresh));
+        self.toast = Some("Reset Appearance to its defaults".into());
+        self.set_look(cx);
+    }
+
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // a reset isn't an edit on the stack: while its toast shows it is the newest change, and Undo takes it back,
+        // never the edit before it
+        if let Some(before) = self.reset.take() {
+            self.prefs.appearance = before;
+            self.toast = Some("Put Appearance back".into());
+            self.set_look(cx);
+            return;
+        }
         self.commit(cx);
         let Some((label, edit)) = self.undo.take_undo() else {
             return;
@@ -337,6 +362,7 @@ impl GpuiStackApp {
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.reset = None;
         self.commit(cx);
         let Some((label, edit)) = self.undo.take_redo() else {
             return;

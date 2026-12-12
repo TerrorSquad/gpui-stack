@@ -5,7 +5,7 @@ use crate::actions::{self, Group};
 use crate::app::{GpuiStackApp, Screen, SettingsPage};
 use crate::chrome;
 use crate::look::{Accent, TextSize, ThemePref};
-use gpui_kit::component::{ActiveTheme as _, Disableable as _};
+use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _};
 use gpui_kit::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div,
@@ -28,7 +28,22 @@ pub fn render(app: &GpuiStackApp, page: SettingsPage, window: &Window, cx: &mut 
             .into_any_element()
     });
     let body = match page {
-        SettingsPage::Appearance => appearance(app, cx),
+        SettingsPage::Appearance => div()
+            .flex()
+            .flex_col()
+            .gap_4()
+            .child(appearance(app, cx))
+            .child(
+                // at the page's foot, greyed while the page is at its defaults
+                div().flex().child(
+                    chrome::button("settings-reset", "Reset to defaults", crate::qa::Kind::Button)
+                        .outline()
+                        .small()
+                        .disabled(app.prefs.appearance == crate::look::Look::default())
+                        .on_click(cx.listener(|app, _, _, cx| app.reset_appearance(cx))),
+                ),
+            )
+            .into_any_element(),
         SettingsPage::Keys => keys(window, cx),
         SettingsPage::About => about(app, cx),
     };
