@@ -55,6 +55,11 @@ forge install         # optional: the git hooks (fmt on commit, tests on push)
 On a Mac the screenshot test skips; `mise run screens -- update` (needs Docker) renders the first approved set
 into `crates/app/tests/screens/linux/`. Look at them, then commit them.
 
+The approved screenshots are Git LFS files (`.gitattributes`): a repository made from the template gets their
+pointers but not always their bytes, and the renamed window draws other text anyway, so render your own set with
+`mise run screens -- update` after the rename. `forge install` adds `tools/lfs-push.sh` to the pre-push hook, which
+uploads them (forge owns the hook, so git-lfs's own never runs).
+
 ## 5. Make it yours
 
 The notes are the example to copy:

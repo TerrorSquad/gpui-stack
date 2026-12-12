@@ -14,6 +14,8 @@ rust = { version = "1.100.1", components = "rustfmt,clippy" }
 cargo-dist = "0.34.0"
 # The third-party licence list (about.toml, tools/licences.sh -> crates/app/assets/third-party.txt).
 "github:EmbarkStudios/cargo-about" = "0.9.3"
+# The approved screenshots live in Git LFS (.gitattributes); forge's pre-push hook uploads them (tools/lfs-push.sh).
+"aqua:git-lfs/git-lfs" = "3.8.1"
 # Secret scanning: the pre-commit hook, `check` and the history scan (tools/scrub/).
 "aqua:gitleaks/gitleaks" = "8.30.1"
 

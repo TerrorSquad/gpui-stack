@@ -22,7 +22,8 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
   (`third_party_lists_every_crate` fails while it is stale).
 - `mise run monkey`: long seeded walks. `mise run fuzz -- <target> [seconds]`: nightly, from rustup.
 - Hooks (`forge install`): pre-commit runs `cargo fmt`; pre-push (`tools/pre-push.sh`) skips the tests when HEAD's
-  tree is the one `check` stamped, else runs nextest's `prepush` profile.
+  tree is the one `check` stamped, else runs nextest's `prepush` profile, and uploads the branch's Git LFS objects
+  (`tools/lfs-push.sh`: the approved screenshots, `.gitattributes`; git-lfs pinned in `mise.toml`).
 - Parallel agents: one worktree and one build folder each (a shared `CARGO_TARGET_DIR` mixes builds), at most three
   at once. `cargo clean` now and then: a stale `target/` grows huge.
 - Rust and every tool version are pinned in `mise.toml`; run `mise install`. Linux builds need

@@ -166,3 +166,15 @@ fn app_exhibit_bar_only_on_the_homepage() {
     }
     assert!(pages >= 5, "only {pages} pages under app/");
 }
+
+/// The approved screenshots are Git LFS files, and the pre-push hook uploads them: forge owns the hook, so git-lfs's
+/// own never runs, and without the upload every other checkout gets pointers the server answers 404 for.
+#[test]
+fn screens_in_lfs_and_pushed() {
+    let attrs = repo_file(".gitattributes");
+    assert!(attrs.contains("crates/app/tests/screens/**/*.png filter=lfs diff=lfs merge=lfs -text"));
+    assert!(repo_file("forge.toml").contains("command = \"tools/lfs-push.sh\""));
+    assert!(repo_file("tools/lfs-push.sh").contains("git lfs push"));
+    assert!(repo_file("mise.toml").contains("\"aqua:git-lfs/git-lfs\""));
+    assert!(repo_file(".github/workflows/ci.yml").contains("lfs: true"));
+}
