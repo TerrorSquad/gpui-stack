@@ -166,7 +166,7 @@ fn about(cx: &App) -> AnyElement {
         )
         .child(div().text_color(theme.muted_foreground).child(check))
         .child(
-            div().pt_2().child(
+            div().pt_2().flex().child(
                 chrome::button("about-whats-new", "What's new", crate::qa::Kind::Button)
                     .outline()
                     .small()
