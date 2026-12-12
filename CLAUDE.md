@@ -24,7 +24,9 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
 - `mise run licences` (`tools/licences.sh`, cargo-about over `about.toml` and `about.hbs`): the third-party list
   Settings › About shows, `crates/app/assets/third-party.txt`; run it after a dependency changes
   (`third_party_lists_every_crate` fails while it is stale).
-- `mise run monkey`: long seeded walks. `mise run fuzz -- <target> [seconds]`: nightly, from rustup.
+- `mise run monkey`: long seeded walks. `mise run soak` (`tools/qa/soak.sh`, Linux): one seeded walk in release for 30
+  minutes, failing when memory, open files or threads end above the warmed-up start by more than `monkey.rs`'s
+  `SOAK_*`. `mise run fuzz -- <target> [seconds]`: nightly, from rustup.
 - Hooks (`forge install`): pre-commit runs `cargo fmt`; pre-push (`tools/pre-push.sh`) skips the tests when HEAD's
   tree is the one `check` stamped, else runs nextest's `prepush` profile, and uploads the branch's Git LFS objects
   (`tools/lfs-push.sh`: the approved screenshots, `.gitattributes`; git-lfs pinned in `mise.toml`).

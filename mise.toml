@@ -56,6 +56,10 @@ run = "tools/smoke/linux.sh"
 description = "Long seeded monkey walks: MONKEY_WALKS=50 MONKEY_STEPS=2000 mise run monkey"
 run = "cargo nextest run -p gpui-stack-app --test it --profile monkey -E 'test(=qa::monkey::monkey_long)' --run-ignored only --no-capture"
 
+[tasks.soak]
+description = "A soak: one long seeded monkey walk in release, memory, files and threads sampled: mise run soak -- --minutes 5"
+run = "tools/qa/soak.sh"
+
 [tasks.fuzz]
 description = "One fuzz target on nightly (rustup's, never pinned here): mise run fuzz -- notes_search [seconds]"
 run = "tools/fuzz.sh"
