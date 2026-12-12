@@ -16,5 +16,6 @@ mod qa;
 mod release;
 mod rename;
 mod site;
+mod third_party;
 mod undo;
 mod window;

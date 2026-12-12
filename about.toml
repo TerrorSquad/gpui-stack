@@ -1,0 +1,26 @@
+# cargo-about (tools/licences.sh, `mise run licences`): the third-party licence list Settings › About shows,
+# crates/app/assets/third-party.txt. Only what ships: the app's and the CLI's normal and build dependencies on the
+# release targets, no dev ones. Build ones count: some compile code into the binary.
+# `accepted` is cargo-deny's allow list (deny.toml) plus the licences its exceptions allow for one crate each;
+# `third_party_licences_in_deny_allow_list` keeps the two in step.
+accepted = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+  "0BSD",
+  "CC0-1.0",
+  "BSL-1.0",
+  "NCSA",
+  "MPL-2.0",
+]
+targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin"]
+ignore-dev-dependencies = true
+ignore-build-dependencies = false
+ignore-transitive-dependencies = false
+# our own crates are covered by LICENSE-MIT and LICENSE-APACHE
+private = { ignore = true }

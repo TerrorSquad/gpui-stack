@@ -68,6 +68,9 @@ fn guide_links_exist() {
             let page = literal.split('"').next().unwrap();
             assert!(url(page).is_some(), "no guide page {page:?}");
             named += 1;
+        } else if arg.starts_with("page, cx)") {
+            // chrome's `?` and Learn more: their pages are checked where they are drawn (a debug assertion the
+            // crawler reaches) and below
         } else {
             assert!(
                 arg.starts_with("&format!(\"whats-new#"),
@@ -77,6 +80,23 @@ fn guide_links_exist() {
         }
     }
     assert!(named > 0, "the scan found the calls");
+    // the pages chrome's `?` and Learn more open: `help_link(name, "page")`, `section_title_help(title, "page")`,
+    // `learn_more("page")` and `empty_state(.., "page", cx)` name them as their last literal
+    let mut helped = 0;
+    for call in ["help_link(", "section_title_help(", "learn_more(", "empty_state("] {
+        for rest in source.split(call).skip(1) {
+            let args = &rest[..rest.find(')').unwrap_or(rest.len())];
+            if args.contains(": ") {
+                continue; // the definition
+            }
+            let page = args.rsplit('"').nth(1).filter(|_| args.matches('"').count() >= 2);
+            if let Some(page) = page {
+                assert!(url(page).is_some(), "{call}…: no guide page {page:?}");
+                helped += 1;
+            }
+        }
+    }
+    assert!(helped > 0, "the scan found chrome's guide links");
 }
 
 /// Every `**bold**` in the guide is a label the window draws: a registry label or a string the app's source holds

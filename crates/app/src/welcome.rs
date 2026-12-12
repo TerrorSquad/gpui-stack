@@ -113,24 +113,20 @@ pub fn card(app: &GpuiStackApp, window: &Window, cx: &mut Context<GpuiStackApp>)
                         .child(div().text_sm().child(palette)),
                 )
                 .child(
-                    div()
-                        .flex()
-                        .gap_2()
-                        .child(
-                            chrome::button("welcome-tour", "Take the tour", Kind::Button)
-                                .outline()
-                                .small()
-                                .on_click(cx.listener(|app, _, window, cx| {
-                                    app.welcome_done(cx);
-                                    app.start_tour(window, cx);
-                                })),
-                        )
-                        .child(
-                            chrome::button("welcome-start", "Start", Kind::Button)
-                                .primary()
-                                .small()
-                                .on_click(cx.listener(|app, _, _, cx| app.welcome_done(cx))),
-                        ),
+                    chrome::button_row(vec![
+                        chrome::button("welcome-tour", "Take the tour", Kind::Button)
+                            .outline()
+                            .small()
+                            .on_click(cx.listener(|app, _, window, cx| {
+                                app.welcome_done(cx);
+                                app.start_tour(window, cx);
+                            })),
+                        chrome::button("welcome-start", "Start", Kind::Button)
+                            .primary()
+                            .small()
+                            .on_click(cx.listener(|app, _, _, cx| app.welcome_done(cx))),
+                    ])
+                    .justify_start(),
                 ),
         )
         .test_support()

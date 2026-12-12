@@ -160,8 +160,104 @@ table! {
         "Actual size", "Puts the window's zoom back to 100 %.";
 }
 
-/// Actions whose keys are never overridden: the way out must always work.
-pub const FIXED: &[&str] = &["app.quit", "app.back"];
+/// Actions whose keys are never overridden (Settings › Keys shows them read only): the way out must always work.
+/// Each holds an `APP_KEYS` key (`fixed_actions_hold_app_keys`).
+const FIXED: [&str; 2] = ["app.quit", "app.back"];
+
+/// Whether action `id`'s keys are fixed: `FIXED`.
+#[must_use]
+pub fn is_fixed(id: &str) -> bool {
+    FIXED.contains(&id)
+}
+
+/// The app's own keys, working on every screen: Quit and Back. No override may hold one, so the way out is always the
+/// first press. This is the one list: an app-level key added later joins it here, never a second check.
+pub const APP_KEYS: [&str; 2] = ["secondary-q", "escape"];
+
+/// Whether `key` is one of `APP_KEYS`.
+#[must_use]
+pub fn is_app_key(key: &str) -> bool {
+    APP_KEYS.iter().any(|k| same_key(k, key))
+}
+
+/// gpui-kit's text field context.
+const TEXT_FIELD: &str = "Input";
+
+/// Every keystroke the text fields bind, as the keymap had them before the app's own were added (`learn_field_keys`).
+static FIELD_KEYS: std::sync::OnceLock<Vec<(gpui_kit::Modifiers, String)>> = std::sync::OnceLock::new();
+
+/// Reads the text fields' own keys from the keymap: called once, after gpui-kit binds its fields and before the app
+/// binds anything.
+pub fn learn_field_keys(cx: &App) {
+    let keymap = cx.key_bindings();
+    let keymap = keymap.borrow();
+    let keys = keymap
+        .bindings()
+        .filter(|b| {
+            b.predicate().is_some_and(|p| {
+                p.to_string()
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == TEXT_FIELD)
+            })
+        })
+        .filter_map(|b| match b.keystrokes() {
+            [k] => Some((*k.modifiers(), k.key().to_string())),
+            _ => None,
+        })
+        .collect();
+    let _ = FIELD_KEYS.set(keys);
+}
+
+/// A text field's own keys: Backspace, Delete, Enter, Tab, the arrows, Home, End, Page Up and Down, and whatever else
+/// the fields bind (`learn_field_keys`: Ctrl-A, Ctrl-C, Ctrl-Z, ...). An override may not take one: with the cursor
+/// in a field the field has it, so the key would seem to work only sometimes.
+#[must_use]
+pub fn is_field_key(key: &str) -> bool {
+    let Some((m, k)) = canon(key) else { return false };
+    let learned = FIELD_KEYS
+        .get()
+        .is_some_and(|all| all.iter().any(|(fm, fk)| *fm == m && *fk == k));
+    learned
+        || (!m.control
+            && !m.alt
+            && !m.platform
+            && matches!(
+                k.as_str(),
+                "backspace"
+                    | "delete"
+                    | "enter"
+                    | "tab"
+                    | "left"
+                    | "right"
+                    | "up"
+                    | "down"
+                    | "home"
+                    | "end"
+                    | "pageup"
+                    | "pagedown"
+            ))
+}
+
+fn host_os() -> OperatingSystem {
+    if cfg!(target_os = "macos") {
+        OperatingSystem::Mac
+    } else {
+        OperatingSystem::Linux
+    }
+}
+
+/// A key as the host reads it, so two spellings of one key compare equal ("secondary-q" and "ctrl-q" on Linux).
+fn canon(key: &str) -> Option<(gpui_kit::Modifiers, String)> {
+    Keystroke::parse_with_os(key, host_os())
+        .ok()
+        .map(|k| (k.modifiers, k.key))
+}
+
+/// Whether two keys in GPUI syntax are one key on this platform.
+#[must_use]
+pub fn same_key(a: &str, b: &str) -> bool {
+    canon(a).is_some_and(|a| Some(a) == canon(b))
+}
 
 /// The menu bar: (title, ids), `"-"` a separator.
 pub const MENU_BAR: &[(&str, &[&str])] = &[
@@ -249,13 +345,18 @@ pub fn bindings(cx: &App) -> Vec<KeyBinding> {
 /// Key overrides from `prefs.json` `keys`: action id to its keys (an empty list unbinds it).
 pub type Overrides = BTreeMap<String, Vec<String>>;
 
-/// The keys `def` has under `o`: its override when that has keys that parse, else its defaults.
+/// The keys `def` has under `o`: its override's keys that parse and are neither an app key nor a field key, else
+/// its defaults.
 #[must_use]
 pub fn keys_of<'a>(def: &'a ActionDef, o: &'a Overrides) -> Vec<&'a str> {
-    let Some(list) = o.get(def.id).filter(|_| !FIXED.contains(&def.id)) else {
+    let Some(list) = o.get(def.id).filter(|_| !is_fixed(def.id)) else {
         return def.keys.to_vec();
     };
-    let ok: Vec<&str> = list.iter().map(String::as_str).filter(|k| parses(k)).collect();
+    let ok: Vec<&str> = list
+        .iter()
+        .map(String::as_str)
+        .filter(|k| parses(k) && !is_app_key(k) && !is_field_key(k))
+        .collect();
     if ok.is_empty() && !list.is_empty() {
         def.keys.to_vec()
     } else {
@@ -291,11 +392,7 @@ pub fn rebind(o: &Overrides, cx: &mut App) {
         );
     }
     all.extend(bindings(cx));
-    let changed = || {
-        ACTIONS
-            .iter()
-            .filter(|d| o.contains_key(d.id) && !FIXED.contains(&d.id))
-    };
+    let changed = || ACTIONS.iter().filter(|d| o.contains_key(d.id) && !is_fixed(d.id));
     for d in changed() {
         for k in d.keys {
             all.extend(KeyBinding::load(k, unbind(d), context(d), false, None, cx).ok());

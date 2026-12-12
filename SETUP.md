@@ -55,6 +55,11 @@ forge install         # optional: the git hooks (fmt on commit, tests on push)
 On a Mac the screenshot test skips; `mise run screens -- update` (needs Docker) renders the first approved set
 into `crates/app/tests/screens/linux/`. Look at them, then commit them.
 
+The approved screenshots are Git LFS files (`.gitattributes`): a repository made from the template gets their
+pointers but not always their bytes, and the renamed window draws other text anyway, so render your own set with
+`mise run screens -- update` after the rename. `forge install` adds `tools/lfs-push.sh` to the pre-push hook, which
+uploads them (forge owns the hook, so git-lfs's own never runs).
+
 ## 5. Make it yours
 
 The notes are the example to copy:
@@ -75,7 +80,8 @@ simple as it grows, and [`docs/lessons.md`](docs/lessons.md) before fighting GPU
 ## 6. Releases
 
 Every workflow starts only by hand (Actions > Run workflow): `mise run check` and the pre-push hook are the gate. CI
-(`ci.yml`) runs on Linux only: macOS minutes are dear, and the Mac build is made on a Mac.
+(`ci.yml`) runs on Linux only: macOS minutes are dear, so the one macOS run is Release extras' `macos` job, once per
+release.
 
 1. Run **Release Please**: it opens a release PR from the conventional commits (the version in `Cargo.toml`,
    `Cargo.lock` and the metainfo, and the metainfo's date on the PR's branch; before 1.0 a breaking change bumps
@@ -88,11 +94,27 @@ Every workflow starts only by hand (Actions > Run workflow): `mise run check` an
    (`mise run check` fails when they disagree).
 3. Run **Release extras** with the tag: it packs that release's binaries into the AppImage
    (`tools/appimage.sh build`), attests it, uploads it twice (`My-App-<version>-x86_64.AppImage` and the version-less
-   `My-App-x86_64.AppImage` the website links) with their `.sha256`, and writes the release notes (with the macOS
-   rows when the Mac zips are already there: steps 3 and 4 run in either order).
-4. On a Mac, `tools/macos-release.sh v1.2.3`: builds both architectures from the tag, packs the `.app` zips with
-   their `.sha256`, adds the macOS rows to the notes (unless they're there), and pushes the cask (`packaging/homebrew/*.rb.in`, filled) to
-   `<owner>/homebrew-tap`. Make that repository once, empty, before the first release.
+   `My-App-x86_64.AppImage` the website links) with their `.sha256`; its `macos` job (a `macos-15` runner) runs
+   `tools/macos-release.sh` on the tag: both architectures, the `.app` zips with their `.sha256` and attestations,
+   the macOS rows in the notes, and the cask (`packaging/homebrew/*.rb.in`, filled) pushed to `<owner>/homebrew-tap`;
+   then it writes the release notes. Rerunnable with the same tag.
+4. The fallback, when the runner can't: `tools/macos-release.sh v1.2.3` on a Mac does the same with your own gh and
+   SSH access (the notes rows only once, so Release extras and the script run in either order).
+
+Once, before the first release:
+
+- Make `<owner>/homebrew-tap`, empty.
+- Give Release extras a key that may push to it and nowhere else (a template can't hold one: each app makes its
+  own). A deploy key with write access on the tap, its private half a secret here:
+
+  ```sh
+  ssh-keygen -t ed25519 -N "" -C "release-extras" -f tap-deploy-key
+  gh api repos/<owner>/homebrew-tap/keys -f title="Release extras" -f key="$(cat tap-deploy-key.pub)" -F read_only=false
+  gh secret set TAP_DEPLOY_KEY -R <owner>/<repo> < tap-deploy-key
+  rm tap-deploy-key tap-deploy-key.pub
+  ```
+
+  Without it the `macos` job uploads the zips and fails at the cask, saying so.
 
 Locally: `mise run appimage` builds the AppImage in an Ubuntu 22.04 container (glibc 2.35 is the floor) and
 `mise run appimage-smoke` runs it under Xvfb on Ubuntu 22.04 and Debian 12. Both need Docker.

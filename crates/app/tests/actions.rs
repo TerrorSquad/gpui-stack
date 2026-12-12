@@ -1,5 +1,7 @@
 use gpui_kit::{KeyBindingContextPredicate, Keystroke};
-use gpui_stack_app::actions::{ACTIONS, FIXED, MENU_BAR, Overrides, fill_keys, find, keys_of};
+use gpui_stack_app::actions::{
+    ACTIONS, APP_KEYS, MENU_BAR, Overrides, fill_keys, find, is_app_key, is_field_key, is_fixed, keys_of, same_key,
+};
 use std::collections::HashSet;
 
 #[test]
@@ -40,7 +42,7 @@ fn overrides_replace_defaults_except_the_fixed_ones() {
     o.insert("app.quit".into(), vec!["f9".into()]);
     o.insert("edit.undo".into(), vec!["not a key".into()]);
     assert_eq!(keys_of(find("notes.new").unwrap(), &o), ["secondary-shift-n"]);
-    assert!(FIXED.contains(&"app.quit"));
+    assert!(is_fixed("app.quit"));
     assert_eq!(keys_of(find("app.quit").unwrap(), &o), ["secondary-q"]);
     assert_eq!(
         keys_of(find("edit.undo").unwrap(), &o),
@@ -59,4 +61,41 @@ fn help_text_names_actions_never_keys() {
         }
     });
     assert_eq!(filled, "Press `⌘N` now");
+}
+
+#[test]
+fn fixed_actions_hold_app_keys() {
+    for d in ACTIONS.iter().filter(|d| is_fixed(d.id)) {
+        assert!(
+            d.keys.iter().any(|k| is_app_key(k)),
+            "{} is fixed but holds no APP_KEYS key",
+            d.id
+        );
+    }
+    for k in APP_KEYS {
+        assert!(
+            ACTIONS
+                .iter()
+                .any(|d| is_fixed(d.id) && d.keys.iter().any(|d| same_key(d, k))),
+            "{k} is an app key no fixed action holds"
+        );
+    }
+}
+
+#[test]
+fn overrides_never_take_app_or_field_keys() {
+    let mut o = Overrides::new();
+    o.insert("notes.new".into(), vec!["secondary-q".into()]);
+    o.insert("notes.search".into(), vec!["backspace".into()]);
+    assert!(is_field_key("backspace") && !is_field_key("secondary-shift-n"));
+    assert_eq!(
+        keys_of(find("notes.new").unwrap(), &o),
+        ["secondary-n"],
+        "an app key is refused"
+    );
+    assert_eq!(
+        keys_of(find("notes.search").unwrap(), &o),
+        ["secondary-f"],
+        "a field key is refused"
+    );
 }

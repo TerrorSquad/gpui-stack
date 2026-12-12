@@ -44,3 +44,8 @@ enabled = true
 command = "tools/pre-push.sh"
 args = []
 type = "system"
+
+[hooks.pre-push.tools.lfs]
+command = "tools/lfs-push.sh"
+args = []
+type = "system"

@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        # the approved screenshots (Git LFS) the smoke test compares against
+        with:
+          lfs: true
       # GPUI's build needs fontconfig and xcb/xkbcommon headers; lavapipe renders the screenshot test headless.
       - run: |
           sudo apt-get update

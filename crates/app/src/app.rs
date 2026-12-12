@@ -73,6 +73,11 @@ pub struct GpuiStackApp {
     pub undo: History,
     /// What the last edit did, with Undo beside it.
     pub toast: Option<String>,
+    /// Appearance's values a **Reset to defaults** replaced, while its toast is the newest change: Undo puts them
+    /// back (not an edit, so not on the undo stack).
+    pub reset: Option<crate::look::Look>,
+    /// Settings › About shows the third-party licence list (memory only).
+    pub third_party: bool,
     /// Something went wrong that the owner should know (a file that wouldn't read or write).
     pub problem: Option<String>,
     pub search: Entity<InputState>,
@@ -164,6 +169,8 @@ impl GpuiStackApp {
             selected: None,
             undo: History::default(),
             toast: None,
+            reset: None,
+            third_party: false,
             problem,
             search,
             title,
@@ -197,6 +204,7 @@ impl GpuiStackApp {
     /// Applies one edit: the notes change, its inverse is recorded for undo, a toast says what it did, and the notes
     /// are saved off the UI thread. Every change the window makes goes through here.
     pub fn apply_edit(&mut self, edit: Edit, cx: &mut Context<Self>) {
+        self.reset = None;
         let label = edit.describe();
         match edit.apply(&mut self.notes) {
             Ok(inverse) => {
@@ -320,7 +328,27 @@ impl GpuiStackApp {
         self.select(next, window, cx);
     }
 
+    /// Settings › Appearance's **Reset to defaults**: the look a new data folder has, through the rows' own setter;
+    /// the toast's Undo (or the Undo key while it shows) puts back what it replaced.
+    pub fn reset_appearance(&mut self, cx: &mut Context<Self>) {
+        let fresh = crate::look::Look::default();
+        if self.prefs.appearance == fresh {
+            return;
+        }
+        self.reset = Some(std::mem::replace(&mut self.prefs.appearance, fresh));
+        self.toast = Some("Reset Appearance to its defaults".into());
+        self.set_look(cx);
+    }
+
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // a reset isn't an edit on the stack: while its toast shows it is the newest change, and Undo takes it back,
+        // never the edit before it
+        if let Some(before) = self.reset.take() {
+            self.prefs.appearance = before;
+            self.toast = Some("Put Appearance back".into());
+            self.set_look(cx);
+            return;
+        }
         self.commit(cx);
         let Some((label, edit)) = self.undo.take_undo() else {
             return;
@@ -337,6 +365,7 @@ impl GpuiStackApp {
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.reset = None;
         self.commit(cx);
         let Some((label, edit)) = self.undo.take_redo() else {
             return;
@@ -380,34 +409,19 @@ impl GpuiStackApp {
 
     /// After an update, once: "Updated to <version>", with **What's new** and **Dismiss**.
     fn updated_card(cx: &mut Context<Self>) -> AnyElement {
-        let theme = cx.theme();
-        div()
-            .id("whats-new-notice")
-            .flex()
-            .flex_shrink_0()
-            .items_center()
-            .gap_3()
-            .px_3()
-            .py_2()
-            .bg(theme.muted)
-            .border_b_1()
-            .border_color(theme.border)
-            .child(
-                div()
-                    .flex_1()
-                    .child(format!("Updated to {}", env!("CARGO_PKG_VERSION"))),
-            )
-            .child(
-                chrome::button("whats-new-open", "What's new", Kind::Button)
-                    .outline()
-                    .small()
-                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(true, cx))),
-            )
-            .child(
-                chrome::icon_button("whats-new-dismiss", IconName::Close, "Dismiss")
-                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(false, cx))),
-            )
-            .into_any_element()
+        chrome::banner(
+            "whats-new-notice",
+            IconName::Info,
+            format!("Updated to {}", env!("CARGO_PKG_VERSION")),
+            [chrome::button("whats-new-open", "What's new", Kind::Button)
+                .outline()
+                .small()
+                .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(true, cx)))
+                .into_any_element()],
+            chrome::icon_button("whats-new-dismiss", IconName::Close, "Dismiss")
+                .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(false, cx))),
+            cx,
+        )
     }
 
     /// Applies and saves the look after a change to `prefs.appearance`.
@@ -811,6 +825,7 @@ impl GpuiStackApp {
                 .min_w_0()
                 .child(chrome::toolbar(
                     "Note",
+                    None,
                     [
                         showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element(),
                         chrome::action_button("undo", "edit.undo")
@@ -833,6 +848,7 @@ impl GpuiStackApp {
                 .flex_1()
                 .child(chrome::toolbar(
                     "Notes",
+                    Some(count(self.notes.notes.len())),
                     [showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element()],
                     cx,
                 ))
@@ -840,6 +856,7 @@ impl GpuiStackApp {
                     IconName::StickyNote,
                     "No note open",
                     "Start one with New note, or pick one on the left.",
+                    "notes",
                     cx,
                 ))
                 .into_any_element()
@@ -1015,8 +1032,18 @@ impl Render for GpuiStackApp {
     }
 }
 
+/// "1 note", "3 notes": the Notes toolbar's count.
+fn count(n: usize) -> SharedString {
+    if n == 1 {
+        "1 note".into()
+    } else {
+        format!("{n} notes").into()
+    }
+}
+
 /// The app's key bindings and app-level handlers, in the library so the tests bind exactly what `main` does.
 pub fn bind_keys(cx: &mut App) {
+    actions::learn_field_keys(cx);
     let keys = actions::bindings(cx);
     cx.bind_keys(keys);
     cx.on_action(|_: &Quit, cx| cx.quit());

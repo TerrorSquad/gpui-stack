@@ -8,7 +8,7 @@ use gpui_kit::component::{ActiveTheme as _, Icon, Selectable as _, Sizable as _}
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     AnyElement, App, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    SharedString, StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, div, rems,
+    SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, div, px, rems,
 };
 
 /// The Title role: section and panel titles.
@@ -19,10 +19,43 @@ pub fn section_title(text: impl Into<SharedString>) -> Div {
         .child(text.into())
 }
 
-/// A screen's top row at the density's height: the title, then the actions on the right. A long title gives way
-/// first (to an ellipsis), so the actions always stay in the window.
-pub fn toolbar(title: impl Into<SharedString>, actions: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
+/// A screen's top row at the density's height: the title, its muted count (`meta`), then the actions on the right.
+///
+/// Short of room the count gives way first, whole (never cut mid-word, `toolbar_count_whole_or_gone`), then the
+/// title (to an ellipsis), so the actions always stay in the window.
+pub fn toolbar(
+    title: impl Into<SharedString>,
+    meta: Option<SharedString>,
+    actions: impl IntoIterator<Item = AnyElement>,
+    cx: &App,
+) -> Div {
     let theme = cx.theme();
+    let meta = meta.map(|meta| {
+        // short of room the text wraps to a second line, under the bar's height and clipped, behind a first line
+        // held open by a bar-high strut of no width: whole or not at all
+        let text = div()
+            .id("toolbar-meta-text")
+            .flex_shrink_0()
+            .whitespace_nowrap()
+            .child(meta)
+            .test_support();
+        let mut count = div()
+            .id("toolbar-meta")
+            .min_w_0()
+            .h_full()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .content_start()
+            .overflow_hidden()
+            .text_size(rems(0.875))
+            .text_color(theme.muted_foreground)
+            .child(div().h_full())
+            .child(text);
+        // it shrinks first and hardest
+        count.style().flex_shrink = Some(1000.);
+        count.test_support()
+    });
     div()
         .flex()
         .flex_shrink_0()
@@ -33,8 +66,160 @@ pub fn toolbar(title: impl Into<SharedString>, actions: impl IntoIterator<Item =
         .border_b_1()
         .border_color(theme.border)
         .child(section_title(title).min_w_0().truncate())
+        .children(meta)
         .child(div().flex_1())
         .children(actions)
+}
+
+/// The muted Meta role: hints and secondary lines.
+pub fn meta(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .text_size(rems(0.875))
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
+}
+
+/// A key drawn as a key: a cap with a field's edge, at body size. `key` is as the platform writes it
+/// (`Kbd::format`, `actions::keys_now`).
+pub fn keycap(key: impl Into<SharedString>, cx: &App) -> Div {
+    let theme = cx.theme();
+    div()
+        .flex()
+        .flex_shrink_0()
+        .items_center()
+        .justify_center()
+        .h(rems(1.5))
+        .min_w(rems(2.))
+        .px_1p5()
+        .rounded(px(4.))
+        .border_1()
+        .border_b_2()
+        .border_color(theme.input)
+        .bg(theme.background)
+        .text_size(rems(0.875))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(theme.foreground)
+        .whitespace_nowrap()
+        .child(key.into())
+}
+
+/// A command on a list row (Open, Restore, Show again…): a small outline button with its label, the one treatment
+/// every row's actions share, so none reads as a plain label. A row's command is never primary: primary is a decision
+/// area's default, the one Enter runs.
+#[must_use]
+pub fn row_action(id: impl Into<ElementId>, label: &'static str) -> Button {
+    button(id, label, Kind::Button).small().outline()
+}
+
+/// The small `?` beside a tricky control, opening its guide page (`site::GUIDE`); named "Guide: <page>", its id
+/// `help-<name>` (named for its place: two on one screen may open one page).
+#[must_use]
+pub fn help_link(name: &str, page: &'static str) -> Button {
+    debug_assert!(crate::site::url(page).is_some(), "no guide page {page}");
+    let words = page.replace('-', " ");
+    let label = format!("Guide: {}{}", words[..1].to_uppercase(), &words[1..]);
+    let id = ElementId::from(SharedString::from(format!("help-{name}")));
+    qa::note(&id, Kind::Button, None, &label);
+    Button::new(id)
+        .icon(gpui_kit::assets::IconName::CircleQuestionMark)
+        .ghost()
+        .xsmall()
+        .tooltip(label.clone())
+        .accessibility_label(label)
+        .on_click(move |_, _, cx| {
+            crate::site::open(page, cx);
+        })
+}
+
+/// A section title with its `?` beside it.
+#[must_use]
+pub fn section_title_help(title: &'static str, page: &'static str) -> Div {
+    div()
+        .flex()
+        .items_center()
+        .gap_1()
+        .child(section_title(title))
+        .child(help_link(&title.to_lowercase().replace(' ', "-"), page))
+}
+
+/// An empty state's quiet link to the guide's page that says more, in the browser.
+#[must_use]
+pub fn learn_more(page: &'static str) -> Button {
+    debug_assert!(crate::site::url(page).is_some(), "no guide page {page}");
+    let id = ElementId::from(SharedString::from(format!("learn-{page}")));
+    qa::note(&id, Kind::Button, None, "Learn more");
+    Button::new(id)
+        .label("Learn more")
+        .link()
+        .accessibility_label("Learn more")
+        .on_click(move |_, _, cx| {
+            crate::site::open(page, cx);
+        })
+}
+
+/// Rows grouped in one rounded card on the surface colour, a hairline between them (libadwaita's boxed list).
+pub fn boxed_list(title: Option<Div>, rows: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
+    let theme = cx.theme();
+    let card = div()
+        .flex()
+        .flex_col()
+        .overflow_hidden()
+        .rounded(theme.radius_lg)
+        .border_1()
+        .border_color(theme.border)
+        .bg(theme.secondary)
+        .children(rows.into_iter().enumerate().map(|(i, row)| {
+            div()
+                .when(i > 0, |d| d.border_t_1().border_color(theme.border))
+                .child(row)
+        }));
+    div().flex().flex_col().gap_2().children(title).child(card)
+}
+
+/// A boxed list's row: a label on the left, its control on the right, padded by density.
+pub fn list_row(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+    let pad = look::current(cx).metrics().row_pad_y;
+    div()
+        .id(id.into())
+        .flex()
+        .items_center()
+        .justify_between()
+        .gap_4()
+        .px_4()
+        .py(pad)
+}
+
+/// The notice: an inline row on the muted colour with an icon, the text, its buttons and a close button.
+pub fn banner(
+    id: &'static str,
+    icon: impl Into<Icon>,
+    text: impl Into<SharedString>,
+    actions: impl IntoIterator<Item = AnyElement>,
+    close: Button,
+    cx: &App,
+) -> AnyElement {
+    let theme = cx.theme();
+    div()
+        .id(id)
+        .flex()
+        .flex_shrink_0()
+        .items_center()
+        .gap_3()
+        .px_3()
+        .py_2()
+        .bg(theme.muted)
+        .border_b_1()
+        .border_color(theme.border)
+        .child(icon.into().text_color(theme.muted_foreground))
+        .child(div().flex_1().child(text.into()))
+        .children(actions)
+        .child(close.small())
+        .into_any_element()
+}
+
+/// A card's buttons, right-aligned; the caller puts the primary last.
+pub fn button_row(buttons: impl IntoIterator<Item = Button>) -> Div {
+    div().flex().flex_wrap().justify_end().gap_2().children(buttons)
 }
 
 /// A small ghost button showing only an icon. Its tooltip is also its accessible name, since there is no label.
@@ -127,8 +312,8 @@ pub fn nav_row(
         .into_any_element()
 }
 
-/// What an empty screen says: an icon, a title and the one next step.
-pub fn empty_state(icon: impl Into<Icon>, title: &str, body: &str, cx: &App) -> AnyElement {
+/// What an empty screen says: an icon, a title, the one next step, and a Learn more to the guide's `page`.
+pub fn empty_state(icon: impl Into<Icon>, title: &str, body: &str, page: &'static str, cx: &App) -> AnyElement {
     let theme = cx.theme();
     div()
         .flex()
@@ -140,6 +325,7 @@ pub fn empty_state(icon: impl Into<Icon>, title: &str, body: &str, cx: &App) -> 
         .child(icon.into().size(rems(2.)).text_color(theme.muted_foreground))
         .child(section_title(title.to_string()))
         .child(div().text_color(theme.muted_foreground).child(body.to_string()))
+        .child(learn_more(page))
         .into_any_element()
 }
 

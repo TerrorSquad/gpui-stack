@@ -153,7 +153,9 @@ that shows the fix.
 - **Bind the keys once per test, not once per window.** `cx.bind_keys` adds every binding again, and a test that
   opens a window per control (the crawler) grew a keymap every tooltip, palette row and key list searches: the
   crawler went quadratic and past nextest's 5 minutes. Also close each window after use (`window.remove_window()`):
-  a theme change redraws every window still open.
+  a theme change redraws every window still open, and state the app keeps once (the tour's card placement, a
+  global) is fought over by two windows in a tour: each re-places the card the other just placed, and
+  `run_until_parked` never returns (the monkey hung on it until each walk closed its window).
 
 ## Linux, headless and packaging
 
@@ -164,6 +166,9 @@ that shows the fix.
 - **GPUI always takes the X server's 32-bit (ARGB) visual**, and on Mesa before 24 (Ubuntu 22.04, Debian 12)
   lavapipe presents nothing into such a window: it stays black. Hardware drivers are fine. Under Xvfb, start it with
   `-extension Composite`: with no ARGB visual GPUI takes the 24-bit one.
+- **A root container leaves root's files in your checkout.** The screens container runs as root (mise lives in
+  `/root`), so its shots, approved screens and build folder came back root-owned and the next native run couldn't
+  write them: `tools/smoke/linux.sh` chowns them back to you on exit, pass or fail.
 - **`xvfb-run` as a container's PID 1 never gets Xvfb's ready signal** and hangs: `docker run --init`.
 - **Ubuntu 22.04's Vulkan loader reads only `VK_ICD_FILENAMES`**; set it beside `VK_DRIVER_FILES`.
 - **An AppImage can't mount in a container** (no FUSE): run it with `APPIMAGE_EXTRACT_AND_RUN=1`. Build it on the
