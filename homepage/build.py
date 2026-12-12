@@ -80,6 +80,31 @@ def pages():
     return out
 
 
+def stubs():
+    """{path: html}: the sample app's Help opens site::PREFIX's pages, which in this repository's Pages land on the
+    homepage; pages.yml publishes site/ under app/, and these send each of its addresses there, anchor kept."""
+    paths = [p.relative_to(site.SITE).as_posix() for p in sorted((site.SITE / "guide").glob("*.html"))]
+    out = {}
+    for path in [*paths, "whats-new.html"]:
+        to = "../" * path.count("/") + "app/" + path
+        out[path] = f"""<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="{to}" />
+    <script>location.replace("{to}" + location.hash);</script>
+    <meta http-equiv="refresh" content="0; url={to}" />
+  </head>
+  <body>
+    <p>The sample app's site is under <a href="{to}">app/</a>.</p>
+  </body>
+</html>
+"""
+    return out
+
+
 def main():
     check = "--check" in sys.argv
     built = pages()
@@ -89,6 +114,21 @@ def main():
     for f in stale:
         (HOME / f).write_bytes((site.SITE / f).read_bytes())
     site.write(HOME, built, built, check, "docs")
+    # the stubs point into app/, which only pages.yml makes: written and compared, not link-checked
+    moved = stubs()
+    stale = [p for p, text in moved.items() if not (HOME / p).exists() or (HOME / p).read_text(encoding="utf-8") != text]
+    left = [p.relative_to(HOME).as_posix() for p in (HOME / "guide").glob("*.html")]
+    stale += [p for p in left if p not in moved]
+    if check:
+        if stale:
+            sys.exit("stale homepage/ stubs (run python3 tools/site.py): " + ", ".join(stale))
+        return
+    (HOME / "guide").mkdir(exist_ok=True)
+    for old in (HOME / "guide").glob("*.html"):
+        if old.relative_to(HOME).as_posix() not in moved:
+            old.unlink()
+    for path, text in moved.items():
+        (HOME / path).write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":

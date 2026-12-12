@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var block = document.getElementById(button.dataset.copy);
     button.hidden = false;
     button.addEventListener('click', function () {
-      var text = Array.prototype.map.call(block.querySelectorAll('.cmd'), function (c) {
+      var text = Array.prototype.map.call(block.querySelectorAll('.cmd, .cont'), function (c) {
         return c.textContent;
       }).join('\n');
       navigator.clipboard.writeText(text + '\n').then(function () {

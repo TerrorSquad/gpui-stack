@@ -25,8 +25,12 @@
       property="og:description"
       content="Start a native Rust desktop app where a shipped one left off: rules, tests and a release kit included."
     />
-    <meta property="og:image" content="https://gpui-stack.goranninkovic.com/img/notes-dark@2x.webp" />
+    <meta property="og:image" content="https://gpui-stack.goranninkovic.com/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="GPUI Stack: start a native Rust app from one that shipped." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gpui-stack.goranninkovic.com/og.png" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -73,11 +77,13 @@
                 <span>Quick start</span>
                 <button class="copy" type="button" data-copy="quick-start" hidden>Copy</button>
               </div>
-              <pre id="quick-start"><code><span class="cmd">gh repo create my-app --template TerrorSquad/gpui-stack --private --clone</span>
+              <pre id="quick-start"><code><span class="cmd">gh repo create my-app --private --clone \</span>
+<span class="cont">  --template TerrorSquad/gpui-stack</span>
 <span class="cmd">cd my-app</span>
 <span class="cmd">mise trust &amp;&amp; mise install</span>
 <span class="note"># the pinned Rust and every tool</span>
-<span class="cmd">tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app</span>
+<span class="cmd">tools/rename.sh "My App" my-app \</span>
+<span class="cont">  io.github.me.MyApp me/my-app</span>
 <span class="note"># every name, path and identifier, in one go</span>
 <span class="cmd">mise run check</span>
 <span class="note"># formatting, lints, licences and every test</span>
@@ -162,7 +168,7 @@
               <p>
                 <strong>A website and a guide</strong>
                 <span>The guide in Markdown, What's new from the changelog, and an "Updated to" card in the app.
-                  These docs pages are built the same way.</span>
+                  This page's docs are built the same way; <a href="app/">the sample's own site</a> is what it makes.</span>
               </p>
             </li>
             <li>
@@ -190,74 +196,52 @@
             <span class="path">crates/app/</span>
             <h2>A sample app you replace</h2>
             <p>
-              Small enough to read in an afternoon, shaped like the app you'll write. Each picture is an approved
-              screenshot from the test suite, not a mock-up.
+              Small enough to read in an afternoon, shaped like the app you'll write. Both pictures are approved
+              screenshots from its test suite, not mock-ups, in the theme this page is in.
             </p>
           </div>
-          <div class="shots">
-            <figure>
-              <div class="window">
-                <div class="window-bar"><span>GPUI Stack</span><span><i></i><i></i><i></i></span></div>
-                <picture>
-                  <source
-                    srcset="img/notes-dark.webp 1x, img/notes-dark@2x.webp 2x"
-                    data-dark
-                    media="(prefers-color-scheme: dark)"
-                  />
-                  <img
-                    src="img/notes-light.webp"
-                    srcset="img/notes-light.webp 1x, img/notes-light@2x.webp 2x"
-                    width="1024"
-                    height="700"
-                    alt="The sample app: a sidebar with Notes, Settings and Help, a list of notes, and the open note's title and text."
-                  />
-                </picture>
-              </div>
-              <figcaption>Notes: search as you type, undo for every change.</figcaption>
-            </figure>
-            <div class="side">
-              <figure>
-                <div class="window">
-                  <picture>
-                    <source
-                      srcset="img/palette-dark.webp 1x, img/palette-dark@2x.webp 2x"
-                      data-dark
-                      media="(prefers-color-scheme: dark)"
-                    />
-                    <img
-                      src="img/palette-light.webp"
-                      srcset="img/palette-light.webp 1x, img/palette-light@2x.webp 2x"
-                      width="1024"
-                      height="700"
-                      loading="lazy"
-                      alt="The command palette over the notes, listing actions with their keys."
-                    />
-                  </picture>
-                </div>
-                <figcaption>The command palette, made from the table of actions.</figcaption>
-              </figure>
-              <figure>
-                <div class="window">
-                  <picture>
-                    <source
-                      srcset="img/settings-appearance-dark.webp 1x, img/settings-appearance-dark@2x.webp 2x"
-                      data-dark
-                      media="(prefers-color-scheme: dark)"
-                    />
-                    <img
-                      src="img/settings-appearance-light.webp"
-                      srcset="img/settings-appearance-light.webp 1x, img/settings-appearance-light@2x.webp 2x"
-                      width="1024"
-                      height="700"
-                      loading="lazy"
-                      alt="Settings at Appearance: theme, accent colour, text size and zoom."
-                    />
-                  </picture>
-                </div>
-                <figcaption>Settings: theme, accent, text size and zoom.</figcaption>
-              </figure>
+          <figure class="shot">
+            <div class="window">
+              <div class="window-bar"><span>GPUI Stack</span><span><i></i><i></i><i></i></span></div>
+              <picture>
+                <source
+                  srcset="img/notes-dark.webp 1x, img/notes-dark@2x.webp 2x"
+                  data-dark
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img
+                  src="img/notes-light.webp"
+                  srcset="img/notes-light.webp 1x, img/notes-light@2x.webp 2x"
+                  width="1024"
+                  height="500"
+                  loading="lazy"
+                  alt="The sample app: a sidebar with Notes, Settings and Help, a list of notes, and the open note's title and text."
+                />
+              </picture>
             </div>
-          </div>
+            <figcaption>Notes: search as you type, undo for every change, saved as you go.</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="window">
+              <div class="window-bar"><span>GPUI Stack</span><span><i></i><i></i><i></i></span></div>
+              <picture>
+                <source
+                  srcset="img/palette-dark.webp 1x, img/palette-dark@2x.webp 2x"
+                  data-dark
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img
+                  src="img/palette-light.webp"
+                  srcset="img/palette-light.webp 1x, img/palette-light@2x.webp 2x"
+                  width="1024"
+                  height="500"
+                  loading="lazy"
+                  alt="The command palette over the notes, listing actions with their keys."
+                />
+              </picture>
+            </div>
+            <figcaption>The command palette, made from the table of actions: every action, with the keys bound now.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -268,14 +252,18 @@
             <h2>What <code>mise run check</code> won't let you break</h2>
             <p>One command before every commit. When it passes, the pre-push hook skips the tests for that tree.</p>
           </div>
-          <pre class="log"><code><span class="dim">$ mise run check</span>
-<span class="ok">✓</span> cargo fmt, taplo, typos      <span class="dim">unformatted Rust or TOML, misspellings</span>
-<span class="ok">✓</span> gitleaks                     <span class="dim">a secret in the tree</span>
-<span class="ok">✓</span> python3 tools/site.py        <span class="dim">a guide page out of step with its Markdown, a broken link</span>
-<span class="ok">✓</span> dist generate --check        <span class="dim">a release workflow out of step with its config</span>
-<span class="ok">✓</span> clippy -D warnings           <span class="dim">any warning, pedantic lints included</span>
-<span class="ok">✓</span> cargo machete, cargo deny    <span class="dim">an unused dependency, an advisory, a licence not allowed</span>
-<span class="ok">✓</span> nextest                      <span class="dim">window tests, QA walks, approved screenshots, release files</span></code></pre>
+          <div class="log">
+            <p class="log-cmd">mise run check</p>
+            <ul>
+              <li><code>cargo fmt, taplo, typos</code><span>unformatted Rust or TOML, misspellings</span></li>
+              <li><code>gitleaks</code><span>a secret in the tree</span></li>
+              <li><code>python3 tools/site.py</code><span>a guide page out of step with its Markdown, a broken link</span></li>
+              <li><code>dist generate --check</code><span>a release workflow out of step with its config</span></li>
+              <li><code>clippy -D warnings</code><span>any warning, pedantic lints included</span></li>
+              <li><code>cargo machete, cargo deny</code><span>an unused dependency, an advisory, a licence not allowed</span></li>
+              <li><code>nextest</code><span>window tests, QA walks, approved screenshots, release files</span></li>
+            </ul>
+          </div>
         </div>
       </section>
 

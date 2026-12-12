@@ -123,5 +123,9 @@ fn pages_publishes_the_homepage_only_here() {
     assert!(yml.contains("- run: python3 tools/site.py"));
     assert!(yml.contains(r#"if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then"#));
     assert!(yml.contains("path: ${{ steps.folder.outputs.path }}"));
+    assert!(
+        yml.contains("cp -r site homepage/app"),
+        "the sample's site under app/, where the homepage's stubs send Help"
+    );
     assert!(repo_file("tools/rename.sh").contains("git rm -rq homepage"));
 }

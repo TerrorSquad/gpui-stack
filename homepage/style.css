@@ -119,7 +119,7 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-size: clamp(1.95rem, 5vw, 3.6rem);
 }
 
 h2 {
@@ -329,6 +329,7 @@ h3 {
   .hero-grid {
     grid-template-columns: 5fr 6fr;
     gap: 4rem;
+    align-items: center;
   }
 }
 
@@ -398,8 +399,16 @@ h3 {
   padding: 1.1rem 1.2rem 1.3rem;
   font-size: 0.86rem;
   line-height: 1.75;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  /* long commands are broken by hand with \ ; a narrower screen scrolls rather than breaking a word */
+  white-space: pre;
+  overflow-x: auto;
+}
+
+@media (max-width: 26rem) {
+  .terminal pre {
+    font-size: 0.78rem;
+    padding-inline: 0.9rem;
+  }
 }
 
 .terminal pre code {
@@ -432,6 +441,13 @@ h3 {
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background: var(--bg);
+}
+
+/* on a phone the odd one out takes the whole row */
+@media (max-width: 40rem) {
+  .facts div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .facts dt {
@@ -502,7 +518,8 @@ section {
 
 .tree .file {
   font: 0.9rem/1.6 var(--mono);
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 
@@ -554,54 +571,89 @@ section {
   border-radius: 50%;
 }
 
-.shots {
-  display: grid;
-  gap: 1.5rem;
-}
-
-@media (min-width: 60rem) {
-  .shots {
-    grid-template-columns: 3fr 2fr;
-    align-items: start;
-  }
-}
-
-.shots figcaption,
-.side figcaption {
-  margin-top: 0.7rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.side {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.side figure,
-.shots > figure {
+/* the sample app: two big shots, the second set in a little, so the eye steps down */
+.shot {
   margin: 0;
 }
 
-/* the gate: what mise run check prints */
+.shot + .shot {
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 60rem) {
+  .shot + .shot {
+    margin-left: 12%;
+  }
+}
+
+.shot figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* the gate: what mise run check runs, a check and what fails it per row (stacked on a narrow screen) */
 .log {
   background: #0d0f12;
   color: #e8e6e1;
   border: 1px solid #2a2e37;
   border-radius: 10px;
   padding: 1.1rem 1.2rem;
-  margin: 0;
-  font: 0.86rem/1.9 var(--mono);
-  max-width: 52rem;
-  overflow-x: auto;
+  max-width: 56rem;
+  font-family: var(--mono);
+  font-size: 0.86rem;
 }
 
-.log .ok {
-  color: #8fd47f;
-}
-
-.log .dim {
+.log-cmd {
+  margin: 0 0 0.6rem;
   color: #8a909b;
+}
+
+.log-cmd::before {
+  content: '$ ';
+  color: var(--signal);
+}
+
+.log ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  column-gap: 0.25rem;
+}
+
+.log li::before {
+  content: '✓';
+  color: #8fd47f;
+  grid-row: span 2;
+}
+
+.log code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1em;
+  color: #e8e6e1;
+}
+
+.log span {
+  color: #8a909b;
+}
+
+@media (min-width: 44rem) {
+  .log li {
+    grid-template-columns: 1.4rem 15rem minmax(0, 1fr);
+  }
+
+  .log li::before {
+    grid-row: auto;
+  }
 }
 
 .two {
@@ -824,7 +876,7 @@ section {
 
 .site-footer {
   border-top: 1px solid var(--line);
-  padding: 2rem 0 2.5rem;
+  padding: 2.25rem 0 3rem;
   font-size: 0.9rem;
   color: var(--muted);
   background: var(--bg);
@@ -876,4 +928,10 @@ h2 code {
   padding: 0;
   font-size: 1em;
   box-shadow: inset 0 -0.18em 0 var(--signal);
+}
+
+@media (max-width: 26rem) {
+  .tree .file {
+    font-size: 0.8rem;
+  }
 }

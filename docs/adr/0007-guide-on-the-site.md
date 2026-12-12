@@ -37,5 +37,6 @@ such as Zed and VS Code do: a short card in the app after an update, the full no
 - The guide needs a network and a browser, and describes the newest release rather than the one installed.
 - Labels are held loosely: `guide_labels_exist` finds each bold label in the source, not on its screen. A renamed
   control still fails it; a label moved to another screen doesn't.
-- In the template's own repository the sample's guide isn't published (Pages serves the homepage); `mise run site`
-  and `python3 -m http.server -d site` show it locally.
+- In the template's own repository Pages serves the homepage, so `pages.yml` publishes the sample's `site/` under
+  `app/`, and `homepage/guide/*.html` and `homepage/whats-new.html` (made by `homepage/build.py`) send the sample
+  app's Help addresses there.

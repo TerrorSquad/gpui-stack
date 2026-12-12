@@ -29,6 +29,8 @@ jobs:
       - id: folder
         run: |
           if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then
+            # the sample app's own site too, under app/ (homepage/guide/ sends the app's Help there)
+            cp -r site homepage/app
             echo "path=homepage" >> "$GITHUB_OUTPUT"
           else
             echo "path=site" >> "$GITHUB_OUTPUT"
