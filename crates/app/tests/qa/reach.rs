@@ -26,7 +26,6 @@ fn nothing_buried(cx: &mut TestAppContext) {
     for (kind, route) in [
         (ScreenKind::Notes, Screen::Notes),
         (ScreenKind::Settings, Screen::Settings(SettingsPage::Appearance)),
-        (ScreenKind::Help, Screen::Help),
     ] {
         let d = tempfile::tempdir().unwrap();
         let (_, wcx) = open_at(cx, d.path(), route);

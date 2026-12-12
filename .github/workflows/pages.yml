@@ -1,5 +1,7 @@
 # Publishes site/ to GitHub Pages. Started by hand only (Actions > pages > Run workflow): the owner decides when the
-# site goes live. Needs Settings > Pages > Source set to "GitHub Actions" first.
+# site goes live. Needs Settings > Pages > Source set to "GitHub Actions" first. In the template's own repository it
+# publishes the template's homepage (homepage/) instead; tools/rename.sh removes that folder, so an app made from the
+# template publishes its site/.
 name: pages
 on:
   workflow_dispatch:
@@ -22,8 +24,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # What's new from CHANGELOG.md (the guide's pages are committed; this writes them again, the same)
+      - run: python3 tools/site.py
+      - id: folder
+        run: |
+          if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then
+            # the sample app's own site too, under app/ (homepage/guide/ sends the app's Help there)
+            cp -r site homepage/app
+            echo "path=homepage" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=site" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ steps.folder.outputs.path }}
       - id: deployment
         uses: actions/deploy-pages@v4

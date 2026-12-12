@@ -45,6 +45,9 @@ rewrite='
   s/gpui_stack/$ENV{snake}/g;
   s/gpui-stack/$ENV{slug}/g;
 '
+# the template's own homepage (pages.yml publishes it only in the template's repository) isn't yours: removed, so
+# pages.yml publishes your site/
+[ ! -d homepage ] || git rm -rq homepage
 # this script and its test keep the template's names: they describe the rename itself
 skip() { case "$1" in tools/rename.sh | crates/app/tests/rename.rs) return 0 ;; esac; return 1; }
 # paths first, so the rewrite below finds each file where it now is

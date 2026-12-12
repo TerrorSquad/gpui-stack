@@ -35,10 +35,11 @@ tools/rename.sh "My App" my-app io.github.me.MyApp me/my-app
 | `me/my-app` | optional: the repository in links, the release config, the update check, the website's address (`me.github.io/my-app`) and the Homebrew tap (`me/tap`) |
 
 It also renames files whose path holds a name (`packaging/linux/<app id>.desktop`, `packaging/homebrew/my-app.rb.in`)
-and writes release files as `My-App-x86_64.AppImage`.
+and writes release files as `My-App-x86_64.AppImage`. It removes `homepage/`, the template's own homepage, so
+`pages.yml` publishes your `site/`.
 
 Then replace `crates/app/assets/icon.svg` (and its copy `site/icon.svg`), the copyright line in `LICENSE-MIT`, the
-What's new entry in `crates/app/src/help.rs` (and the date of the metainfo's `<release>` with it), and the contact
+summary in `docs/whats-new.md` (and the date of the metainfo's `<release>`), and the contact
 address `security@example.org` in `SECURITY.md`, `CODE_OF_CONDUCT.md` and `site/` (`grep -rn security@example.org`).
 The summary in `packaging/linux/*.metainfo.xml` and every `<!-- yours: ... -->` in `site/` are yours to
 rewrite too. Review `git diff`, and commit.
@@ -62,7 +63,8 @@ The notes are the example to copy:
 2. **Changes** in `crates/core/src/edits.rs`: one `Edit` variant per kind of change, `apply` returns the inverse.
 3. **Actions** in `crates/app/src/actions.rs`: a row per action, then an `on_action` in `app.rs`'s render.
 4. **Screen**: a `Screen` variant, its render, a sidebar row, a route in `tests/qa/crawl.rs`.
-5. **Help**: a topic in `help.rs` naming its labels in `**bold**` and its keys as `{key:<id>}`, a `WHATS_NEW` line.
+5. **Guide**: a page in `docs/guide/` (listed in its `index.md` and in `site::GUIDE`) naming the screen's labels in
+   `**bold**`, then `mise run site`; `site/README.md` says how pages and screenshots work.
 6. **Tests**: a `mod` in `tests/it.rs`; a walk and a budget row for a new user task.
 7. **Promises**: a short list in your README of what the app will never do (no telemetry, no account, nothing
    sent without a click...), each line held by a test where one can be ([`docs/principles.md`](docs/principles.md)).
@@ -77,7 +79,9 @@ Every workflow starts only by hand (Actions > Run workflow): `mise run check` an
 
 1. Run **Release Please**: it opens a release PR from the conventional commits (the version in `Cargo.toml`,
    `Cargo.lock` and the metainfo, and the metainfo's date on the PR's branch; before 1.0 a breaking change bumps
-   the minor version). Merge it, and run Release Please again: it tags the release and dispatches `release.yml`.
+   the minor version). On its branch, write the version's few lines for people in `docs/whats-new.md` (the
+   website's What's new leads with them; `mise run check` fails without them). Merge it, and run Release Please
+   again: it tags the release and dispatches `release.yml`.
 2. `release.yml` (dist, from `dist-workspace.toml`) builds the Linux archives of the app and the CLI with a
    `.sha256` each, a CycloneDX SBOM, `cargo auditable` binaries and build attestations, on the Rust `mise.toml`
    pins (`.github/build-setup.yml`). It is generated: after changing `dist-workspace.toml`, run `dist generate`
@@ -105,7 +109,8 @@ In this order (the why is in [`docs/lessons.md`](docs/lessons.md), "Releasing an
    not only deleted.
 2. **Contact address.** Replace `security@example.org` everywhere (step 3 above) with one you read; turn on private
    vulnerability reporting in the repository's Settings > Security.
-3. **Site and Pages.** Rewrite every `<!-- yours: ... -->` in `site/`, remake `site/og.png` (`site/README.md`), set
+3. **Site and Pages.** Rewrite every `<!-- yours: ... -->` in `site/` and the guide in `docs/guide/` (`mise run
+   site`), remake `site/og.png` (`site/README.md`), set
    Settings > Pages > Source to "GitHub Actions", then run the `pages` workflow.
 4. **Repository settings.** Make it public; set the description, the website link and the topics; upload
    `site/og.png` as the social preview; protect `main`.

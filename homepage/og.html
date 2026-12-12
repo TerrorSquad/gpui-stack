@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The source of og.png (1280x640), the link preview. Remake it: serve this folder, then
+     google-chrome --headless --hide-scrollbars --window-size=1280,640 --screenshot=homepage/og.png http://localhost:8000/og.html -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>GPUI Stack preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body { width: 1280px; height: 640px; overflow: hidden; display: grid; align-content: center; }
+      .og { padding: 0 80px; display: grid; grid-template-columns: 1fr 520px; gap: 56px; align-items: center; }
+      .og h1 { font-size: 64px; max-width: 13ch; margin: 0.4em 0 0; }
+      .og .path { font-size: 22px; }
+      .og p { color: var(--muted); font-size: 24px; margin: 0.8em 0 0; }
+      .og .terminal pre { font-size: 17px; white-space: pre; }
+    </style>
+  </head>
+  <body>
+    <div class="og">
+      <div>
+        <span class="path">GPUI Stack</span>
+        <h1>Start a native Rust app from one that shipped.</h1>
+        <p>A GitHub template for Linux and macOS apps.</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span>Quick start</span></div>
+        <pre><code><span class="cmd">gh repo create my-app \</span>
+<span class="cont">  --template TerrorSquad/gpui-stack</span>
+<span class="cmd">tools/rename.sh "My App" my-app …</span>
+<span class="cmd">mise run check</span>
+<span class="cmd">mise run app</span></code></pre>
+      </div>
+    </div>
+  </body>
+</html>

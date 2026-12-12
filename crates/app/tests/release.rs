@@ -62,7 +62,7 @@ fn cask_names_release_files() {
 }
 
 /// The desktop file and metainfo are named after `install::APP_ID` and open its scheme; the metainfo's newest
-/// `<release>` is this version, dated as the changelog's newest release (What's new's newest entry before the first).
+/// `<release>` is this version, dated as the changelog's newest release (none before the first).
 #[test]
 fn packaging_matches_the_app() {
     let desktop = repo_file(&format!("packaging/linux/{APP_ID}.desktop"));
@@ -85,24 +85,17 @@ fn packaging_matches_the_app() {
     };
     assert_eq!(attr("version"), env!("CARGO_PKG_VERSION"));
     // release-please's run dates it on the release PR as the changelog it writes; before the first release there is
-    // no changelog, and What's new's newest date stands in
-    match std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../CHANGELOG.md")) {
-        Ok(changelog) => {
-            let newest = changelog
-                .lines()
-                .find(|l| l.starts_with("## "))
-                .expect("a release in the changelog");
-            assert!(
-                newest.starts_with(&format!("## [{}]", attr("version")))
-                    && newest.ends_with(&format!("({})", attr("date"))),
-                "the newest release is the changelog's newest: {newest}"
-            );
-        }
-        Err(_) => assert_eq!(
-            attr("date"),
-            gpui_stack_app::help::WHATS_NEW[0].0,
-            "before the first release, the metainfo's date is What's new's newest"
-        ),
+    // no changelog to match
+    if let Ok(changelog) = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../CHANGELOG.md")) {
+        let newest = changelog
+            .lines()
+            .find(|l| l.starts_with("## "))
+            .expect("a release in the changelog");
+        assert!(
+            newest.starts_with(&format!("## [{}]", attr("version")))
+                && newest.ends_with(&format!("({})", attr("date"))),
+            "the newest release is the changelog's newest: {newest}"
+        );
     }
 }
 
@@ -120,4 +113,19 @@ fn one_contact_everywhere() {
     ] {
         assert!(repo_file(path).contains(CONTACT), "{path} doesn't name {CONTACT}");
     }
+}
+
+/// pages.yml builds What's new, then publishes the template's homepage only in the template's own repository (an
+/// app made from it has no homepage/: tools/rename.sh removes it) and site/ everywhere else.
+#[test]
+fn pages_publishes_the_homepage_only_here() {
+    let yml = repo_file(".github/workflows/pages.yml");
+    assert!(yml.contains("- run: python3 tools/site.py"));
+    assert!(yml.contains(r#"if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then"#));
+    assert!(yml.contains("path: ${{ steps.folder.outputs.path }}"));
+    assert!(
+        yml.contains("cp -r site homepage/app"),
+        "the sample's site under app/, where the homepage's stubs send Help"
+    );
+    assert!(repo_file("tools/rename.sh").contains("git rm -rq homepage"));
 }

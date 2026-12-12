@@ -12,7 +12,7 @@ feature (`notes`) showing the pattern to copy for your own domain.
 tests: its QA tools, screenshot tests, release kit and the lessons in [`docs/lessons.md`](docs/lessons.md), without
 its domain.
 
-Synced from Mezzotint 3efe869b on 2026-12-12.
+Synced from Mezzotint bdf07268 on 2026-12-12. The template's own homepage: <https://gpui-stack.goranninkovic.com/>.
 
 ## Quick start
 
@@ -32,13 +32,16 @@ mise run app
   `crates/cli` (the same data from a terminal). `unsafe` forbidden, pedantic clippy, line-tables-only debug info
   so GPUI's builds stay small.
 - **Action registry**: every action is one table row (id, label, sentence, keys, icon). Key bindings, the menu
-  bar, toolbar buttons with the bound key in their tooltip, the command palette and Help's cheat-sheet all read
+  bar, toolbar buttons with the bound key in their tooltip, the command palette and Settings' Keys all read
   it. Key overrides per action in `prefs.json`.
 - **Command palette**: `⌘K` / `Ctrl+K`, ranked, lists only what works where you are.
 - **Undo and redo**: every change is an `Edit` whose apply returns its inverse, through one `apply_edit`.
 - **Look**: light and dark themes from one `theme.json`, ten accents (text on each held at WCAG AA), text size,
   whole-window zoom (`⌘=`, `⌘-`, `⌘0`), following the system's appearance.
-- **Help as data**: topics with `{key:<action>}` filled with the keys bound now, a cheat-sheet, What's new.
+- **A guide on the website**: Markdown in `docs/guide/` built into `site/` by `tools/site.py` (side list, previous and
+  next, screenshots, a light/dark switch), What's new from the changelog with a summary per release, Help (`F1`)
+  opening it, and an "Updated to <version>" card once after an update. Its labels and links are checked against the
+  code.
 - **Settings** with Appearance, Keys and About; `prefs.json` keeps keys it doesn't know.
 - **Files**: atomic JSON writes through one layer (`fsio`) that tests can fault: full disk, I/O error, slow disk.
 - **Desktop integration**: one running app per user (a Unix socket hand-off), a `gpui-stack://` URL scheme,
@@ -70,6 +73,7 @@ mise run app
 | `mise run dev -- ls` | The CLI |
 | `mise run check` | Everything CI checks; skips the tests on a tree that already passed |
 | `mise run quick` | fmt, clippy and tests of what changed, and what depends on it |
+| `mise run site` | The guide's pages and What's new (`tools/site.py`) |
 | `mise run screens` | The screenshot test in a native Linux container (`-- update` approves) |
 | `mise run monkey` | Long seeded monkey walks |
 | `mise run fuzz -- notes_search` | One fuzz target (nightly) |

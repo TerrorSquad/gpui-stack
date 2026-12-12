@@ -15,6 +15,8 @@ pub struct Prefs {
     pub keys: Overrides,
     /// The update check, off by default (and absent while `update::ENABLED` is false).
     pub check_updates: bool,
+    /// The version that last ran: a newer one shows the "Updated to" card once (`update::updated`).
+    pub last_version: Option<String>,
     /// Kept as they were: keys this version doesn't know.
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,

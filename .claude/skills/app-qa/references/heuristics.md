@@ -29,7 +29,7 @@ Score each screen 0-4 per heuristic (only problems get written down).
 7. **Flexibility and efficiency of use**: keys for frequent actions, the palette.
 8. **Aesthetic and minimalist design**: one primary button per surface, scarce colour.
 9. **Help users recognise, diagnose and recover from errors**: the reason in plain words and the next step.
-10. **Help and documentation**: Help topics, empty states pointing at the next step.
+10. **Help and documentation**: the guide one click away (F1), empty states pointing at the next step.
 
 ## The gpui-kit design guides
 

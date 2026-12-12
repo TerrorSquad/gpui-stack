@@ -33,3 +33,13 @@ fn the_schedule_waits_a_day_and_the_switch_holds_it() {
 fn update_check_ships_off() {
     assert!(!ENABLED);
 }
+
+#[test]
+fn updated_only_after_an_upgrade() {
+    use gpui_stack_core::update::updated;
+    assert!(updated(Some("0.1.0"), "0.2.0"));
+    assert!(!updated(None, "0.2.0"), "a first run shows nothing");
+    assert!(!updated(Some("0.2.0"), "0.2.0"));
+    assert!(!updated(Some("0.3.0"), "0.2.0"), "a downgrade shows nothing");
+    assert!(!updated(Some("garbage"), "0.2.0"));
+}

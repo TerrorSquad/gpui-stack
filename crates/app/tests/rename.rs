@@ -33,6 +33,7 @@ fn rename_moves_named_files_and_rewrites_every_name() {
             "packaging/linux/io.github.TerrorSquad.GpuiStack.desktop",
             "Name=GPUI Stack\nIcon=io.github.TerrorSquad.GpuiStack\nExec=gpui-stack %u\n".into(),
         ),
+        ("homepage/index.html", "GPUI Stack's own homepage\n".into()),
         (
             "packaging/homebrew/gpui-stack.rb.in",
             "GPUI-Stack-1.0.zip github.com/TerrorSquad/gpui-stack GPUI_STACK_DATA_DIR gpui_stack X-GpuiStack\n\
@@ -70,6 +71,10 @@ fn rename_moves_named_files_and_rewrites_every_name() {
             .exists()
     );
     assert!(!root.join("packaging/homebrew/gpui-stack.rb.in").exists());
+    assert!(
+        !root.join("homepage").exists(),
+        "the template's homepage isn't the app's"
+    );
     assert_eq!(
         read("packaging/linux/io.github.example.TidePool.desktop"),
         "Name=Tide Pool\nIcon=io.github.example.TidePool\nExec=tide-pool %u\n"

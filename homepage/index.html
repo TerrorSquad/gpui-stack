@@ -1,0 +1,332 @@
+<!doctype html>
+<!-- The template's own homepage: its own look (style.css), not the app site's. theme.js and icon.svg are copies of
+     site/'s (homepage/build.py makes them); home.js is the quick start's Copy button. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GPUI Stack: a starter for native desktop apps in Rust</title>
+    <meta
+      name="description"
+      content="A GitHub template for native Linux and macOS apps in Rust on GPUI: a sample app, QA tools, screenshot tests, a release kit and a guide on the web, taken from a shipped app."
+    />
+    <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script src="home.js" defer></script>
+    <link rel="canonical" href="https://gpui-stack.goranninkovic.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GPUI Stack" />
+    <meta property="og:url" content="https://gpui-stack.goranninkovic.com/" />
+    <meta property="og:title" content="GPUI Stack: a starter for native desktop apps in Rust" />
+    <meta
+      property="og:description"
+      content="Start a native Rust desktop app where a shipped one left off: rules, tests and a release kit included."
+    />
+    <meta property="og:image" content="https://gpui-stack.goranninkovic.com/og.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="GPUI Stack: start a native Rust app from one that shipped." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://gpui-stack.goranninkovic.com/og.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./"><img src="icon.svg" alt="" width="22" height="22" /><span>GPUI Stack</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="#box">In the box</a></li>
+            <li><a href="#start">Quick start</a></li>
+            <li><a href="docs/setup.html">Docs</a></li>
+            <li><a href="#mezzotint">Mezzotint</a></li>
+            <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+          </ul>
+        </nav>
+        <fieldset class="theme" hidden>
+          <legend class="vh">Theme</legend>
+          <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </fieldset>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="wrap">
+          <div class="hero-grid">
+            <div>
+              <h1>Start a native Rust app from one that shipped.</h1>
+              <p class="lede">
+                A GitHub template for Linux and macOS apps on GPUI. The frame of
+                <a href="https://mezzotint.goranninkovic.com/">Mezzotint</a>, with a small notes app in place of its
+                galleries: the rules, the QA tools, the screenshot tests and the release kit, all wired up and
+                passing.
+              </p>
+              <div class="actions">
+                <a class="button primary" href="docs/setup.html">Set up your app</a>
+                <a class="button" href="https://github.com/TerrorSquad/gpui-stack">Source on GitHub</a>
+              </div>
+            </div>
+            <div class="terminal" id="start">
+              <div class="terminal-bar">
+                <span>Quick start</span>
+                <button class="copy" type="button" data-copy="quick-start" hidden>Copy</button>
+              </div>
+              <pre id="quick-start"><code><span class="cmd">gh repo create my-app --private --clone \</span>
+<span class="cont">  --template TerrorSquad/gpui-stack</span>
+<span class="cmd">cd my-app</span>
+<span class="cmd">mise trust &amp;&amp; mise install</span>
+<span class="note"># the pinned Rust and every tool</span>
+<span class="cmd">tools/rename.sh "My App" my-app \</span>
+<span class="cont">  io.github.me.MyApp me/my-app</span>
+<span class="note"># every name, path and identifier, in one go</span>
+<span class="cmd">mise run check</span>
+<span class="note"># formatting, lints, licences and every test</span>
+<span class="cmd">mise run app</span></code></pre>
+            </div>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>70+</dt>
+              <dd>tests, run by one command</dd>
+            </div>
+            <div>
+              <dt>10</dt>
+              <dd>approved screenshots, light and dark</dd>
+            </div>
+            <div>
+              <dt>8</dt>
+              <dd>QA tools that click through the window</dd>
+            </div>
+            <div>
+              <dt>2</dt>
+              <dd>platforms: Linux and macOS</dd>
+            </div>
+            <div>
+              <dt>1</dt>
+              <dd>command to make it yours</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <section id="box">
+        <div class="wrap">
+          <div class="head">
+            <span class="path">gpui-stack/</span>
+            <h2>In the box</h2>
+            <p>The parts every desktop app needs and nobody wants to build twice, each where you'll find it.</p>
+          </div>
+          <ul class="tree">
+            <li>
+              <span class="file">├─ <b>crates/core/</b></span>
+              <p>
+                <strong>A headless core</strong>
+                <span>Notes, and every change an edit that returns its own undo, written through one layer tests can
+                  fault. No GPUI.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>crates/app/src/actions.rs</b></span>
+              <p>
+                <strong>One table of actions</strong>
+                <span>Keys, menus, tooltips and the command palette read it; key overrides are saved by its
+                  ids.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>crates/app/tests/qa/</b></span>
+              <p>
+                <strong>QA tools that click everything</strong>
+                <span>A crawler, seeded monkey walks, a model test, accessibility, reachability, a copy lint and
+                  click budgets.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>crates/app/tests/screens/</b></span>
+              <p>
+                <strong>Screenshot tests</strong>
+                <span>Every screen drawn offscreen in light and dark and compared with its approved copy; changed
+                  pixels in red.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>packaging/</b>  <b>.github/</b></span>
+              <p>
+                <strong>A release kit</strong>
+                <span>Release Please, dist archives with SBOMs and attestations, an AppImage, a macOS bundle and a
+                  Homebrew cask.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>docs/guide/</b>  <b>tools/site.py</b></span>
+              <p>
+                <strong>A website and a guide</strong>
+                <span>The guide in Markdown, What's new from the changelog, and an "Updated to" card in the app.
+                  This page's docs are built the same way; <a href="app/">the sample's own site</a> is what it makes.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">├─ <b>.claude/skills/</b>  <b>CLAUDE.md</b></span>
+              <p>
+                <strong>Skills for coding agents</strong>
+                <span>GPUI and gpui-kit, the design guides, QA, and planning a new app, with the house rules
+                  written down.</span>
+              </p>
+            </li>
+            <li>
+              <span class="file">└─ <b>tools/rename.sh</b></span>
+              <p>
+                <strong>One command to make it yours</strong>
+                <span>Your name, slug, app id and repository through every file, path and identifier.</span>
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="head">
+            <span class="path">crates/app/</span>
+            <h2>A sample app you replace</h2>
+            <p>
+              Small enough to read in an afternoon, shaped like the app you'll write. Both pictures are approved
+              screenshots from its test suite, not mock-ups, in the theme this page is in.
+            </p>
+          </div>
+          <figure class="shot">
+            <div class="window">
+              <div class="window-bar"><span>GPUI Stack</span><span><i></i><i></i><i></i></span></div>
+              <picture>
+                <source
+                  srcset="img/notes-dark.webp 1x, img/notes-dark@2x.webp 2x"
+                  data-dark
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img
+                  src="img/notes-light.webp"
+                  srcset="img/notes-light.webp 1x, img/notes-light@2x.webp 2x"
+                  width="1024"
+                  height="500"
+                  loading="lazy"
+                  alt="The sample app: a sidebar with Notes, Settings and Help, a list of notes, and the open note's title and text."
+                />
+              </picture>
+            </div>
+            <figcaption>Notes: search as you type, undo for every change, saved as you go.</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="window">
+              <div class="window-bar"><span>GPUI Stack</span><span><i></i><i></i><i></i></span></div>
+              <picture>
+                <source
+                  srcset="img/palette-dark.webp 1x, img/palette-dark@2x.webp 2x"
+                  data-dark
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img
+                  src="img/palette-light.webp"
+                  srcset="img/palette-light.webp 1x, img/palette-light@2x.webp 2x"
+                  width="1024"
+                  height="500"
+                  loading="lazy"
+                  alt="The command palette over the notes, listing actions with their keys."
+                />
+              </picture>
+            </div>
+            <figcaption>The command palette, made from the table of actions: every action, with the keys bound now.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="head">
+            <span class="path">mise.toml</span>
+            <h2>What <code>mise run check</code> won't let you break</h2>
+            <p>One command before every commit. When it passes, the pre-push hook skips the tests for that tree.</p>
+          </div>
+          <div class="log">
+            <p class="log-cmd">mise run check</p>
+            <ul>
+              <li><code>cargo fmt, taplo, typos</code><span>unformatted Rust or TOML, misspellings</span></li>
+              <li><code>gitleaks</code><span>a secret in the tree</span></li>
+              <li><code>python3 tools/site.py</code><span>a guide page out of step with its Markdown, a broken link</span></li>
+              <li><code>dist generate --check</code><span>a release workflow out of step with its config</span></li>
+              <li><code>clippy -D warnings</code><span>any warning, pedantic lints included</span></li>
+              <li><code>cargo machete, cargo deny</code><span>an unused dependency, an advisory, a licence not allowed</span></li>
+              <li><code>nextest</code><span>window tests, QA walks, approved screenshots, release files</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="mezzotint">
+        <div class="wrap two">
+          <div>
+            <span class="path">docs/lessons.md</span>
+            <h2>Built from a shipped app</h2>
+            <p>
+              <a href="https://mezzotint.goranninkovic.com/">Mezzotint</a> browses, views and downloads image
+              galleries, with an optionally encrypted library. It grew through dozens of milestones and stayed easy to
+              find your way around. GPUI Stack is its frame without the galleries.
+            </p>
+            <p>What it cost to learn is written down, so you don't pay for it twice.</p>
+            <ul class="links">
+              <li><a href="docs/principles.html">Principles</a> <span>how an app keeps many features and stays simple</span></li>
+              <li><a href="docs/lessons.html">Lessons</a> <span>GPUI pitfalls and upstream bugs, each with its workaround</span></li>
+              <li><a href="https://mezzotint.goranninkovic.com/">Mezzotint</a> <span>the app it came from</span></li>
+            </ul>
+          </div>
+          <figure class="window">
+            <div class="window-bar"><span>Mezzotint</span><span><i></i><i></i><i></i></span></div>
+            <picture>
+              <source
+                srcset="img/mezzotint-dark.webp 1x, img/mezzotint-dark@2x.webp 2x"
+                data-dark
+                media="(prefers-color-scheme: dark)"
+              />
+              <img
+                src="img/mezzotint-light.webp"
+                srcset="img/mezzotint-light.webp 1x, img/mezzotint-light@2x.webp 2x"
+                width="1280"
+                height="875"
+                loading="lazy"
+                alt="Mezzotint's Galleries screen: a sidebar and a grid of gallery covers."
+              />
+            </picture>
+          </figure>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="wrap">
+          <h2>Make a repository from it, rename it, keep the rules.</h2>
+          <p>Free under MIT or Apache-2.0, so your app can take any licence.</p>
+          <div class="actions">
+            <a class="button primary" href="docs/setup.html">Set up your app</a>
+            <a class="button" href="https://github.com/TerrorSquad/gpui-stack">Source on GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© 2026 <a href="https://goranninkovic.com/">Goran Ninkovic</a>. MIT or Apache-2.0, at your option.</p>
+        <ul>
+          <li><a href="docs/setup.html">Setting up</a></li>
+          <li><a href="docs/principles.html">Principles</a></li>
+          <li><a href="docs/lessons.html">Lessons</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

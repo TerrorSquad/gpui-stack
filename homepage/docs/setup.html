@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Setting up your app from GPUI Stack · GPUI Stack</title>
+    <meta name="description" content="GPUI Stack: setting up your app from gpui stack." />
+    <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121418" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../theme.js"></script>
+    <link rel="canonical" href="https://gpui-stack.goranninkovic.com/docs/setup.html" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href=".././"><img src="../icon.svg" alt="" width="28" height="28" /><span>GPUI Stack</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href=".././#box">In the box</a></li>
+            <li><a href=".././#start">Quick start</a></li>
+            <li><a href="../docs/setup.html" aria-current="page">Docs</a></li>
+            <li><a href=".././#mezzotint">Mezzotint</a></li>
+            <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+          </ul>
+        </nav>
+        <fieldset class="theme" hidden>
+          <legend class="vh">Theme</legend>
+          <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </fieldset>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <div class="wrap guide">
+<nav class="guide-nav" aria-label="Pages">
+<p class="guide-home"><a href="../">GPUI Stack</a></p>
+<p class="guide-group">Docs</p>
+<ul><li><a href="setup.html" aria-current="page">Setting up your app</a></li><li><a href="principles.html">Principles</a></li><li><a href="lessons.html">Lessons</a></li></ul>
+</nav>
+<div class="guide-main">
+<details class="guide-toc">
+<summary>All pages</summary>
+<nav aria-label="Pages">
+<p class="guide-group">Docs</p>
+<ul><li><a href="setup.html" aria-current="page">Setting up your app</a></li><li><a href="principles.html">Principles</a></li><li><a href="lessons.html">Lessons</a></li></ul>
+</nav>
+</details>
+<p class="lede"><a href="../">Docs</a></p>
+<h1>Setting up your app from GPUI Stack</h1>
+<h2 id="1-get-the-code">1. Get the code</h2>
+<p>It's a GitHub template repository: make your own repo from it rather than forking.</p>
+<pre><code>gh repo create my-app --template TerrorSquad/gpui-stack --private --clone &amp;&amp; cd my-app
+</code></pre>
+<h2 id="2-tools">2. Tools</h2>
+<p><a href="https://mise.jdx.dev">mise</a> installs the pinned Rust and every cargo tool:</p>
+<pre><code>mise trust &amp;&amp; mise install
+</code></pre>
+<p>On Linux, GPUI also needs: <code>sudo apt install libfontconfig-dev libxkbcommon-x11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libvulkan-dev mesa-vulkan-drivers</code>.</p>
+<h2 id="3-rename">3. Rename</h2>
+<p>One command, on a clean tree:</p>
+<pre><code>tools/rename.sh &quot;My App&quot; my-app io.github.me.MyApp me/my-app
+</code></pre>
+<table><thead><tr><th>Argument</th><th>Becomes</th></tr></thead><tbody><tr><td><code>&quot;My App&quot;</code></td><td>the name people see: window title, menu, desktop entry, theme names</td></tr><tr><td><code>my-app</code></td><td>the binary, crate prefix (<code>my-app-core</code>, <code>my-app-app</code>, <code>my-app-cli</code>), the URL scheme <code>my-app://</code>, folders, <code>MY_APP_*</code> variables</td></tr><tr><td><code>io.github.me.MyApp</code></td><td>the desktop file and the macOS bundle id</td></tr><tr><td><code>me/my-app</code></td><td>optional: the repository in links, the release config, the update check, the website's address (<code>me.github.io/my-app</code>) and the Homebrew tap (<code>me/tap</code>)</td></tr></tbody></table>
+<p>It also renames files whose path holds a name (<code>packaging/linux/&lt;app id&gt;.desktop</code>, <code>packaging/homebrew/my-app.rb.in</code>) and writes release files as <code>My-App-x86_64.AppImage</code>. It removes <code>homepage/</code>, the template's own homepage, so <code>pages.yml</code> publishes your <code>site/</code>.</p>
+<p>Then replace <code>crates/app/assets/icon.svg</code> (and its copy <code>site/icon.svg</code>), the copyright line in <code>LICENSE-MIT</code>, the summary in <code>docs/whats-new.md</code> (and the date of the metainfo's <code>&lt;release&gt;</code>), and the contact address <code>security@example.org</code> in <code>SECURITY.md</code>, <code>CODE_OF_CONDUCT.md</code> and <code>site/</code> (<code>grep -rn security@example.org</code>). The summary in <code>packaging/linux/*.metainfo.xml</code> and every <code>&lt;!-- yours: ... --&gt;</code> in <code>site/</code> are yours to rewrite too. Review <code>git diff</code>, and commit.</p>
+<h2 id="4-check-it">4. Check it</h2>
+<pre><code>mise run check        # everything CI checks
+mise run app          # the window
+forge install         # optional: the git hooks (fmt on commit, tests on push)
+</code></pre>
+<p>On a Mac the screenshot test skips; <code>mise run screens -- update</code> (needs Docker) renders the first approved set into <code>crates/app/tests/screens/linux/</code>. Look at them, then commit them.</p>
+<h2 id="5-make-it-yours">5. Make it yours</h2>
+<p>The notes are the example to copy:</p>
+<ol><li><strong>Domain</strong> in <code>crates/core/src/notes.rs</code>: plain data, a pure search, load and save through <code>store</code>.</li><li><strong>Changes</strong> in <code>crates/core/src/edits.rs</code>: one <code>Edit</code> variant per kind of change, <code>apply</code> returns the inverse.</li><li><strong>Actions</strong> in <code>crates/app/src/actions.rs</code>: a row per action, then an <code>on_action</code> in <code>app.rs</code>'s render.</li><li><strong>Screen</strong>: a <code>Screen</code> variant, its render, a sidebar row, a route in <code>tests/qa/crawl.rs</code>.</li><li><strong>Guide</strong>: a page in <code>docs/guide/</code> (listed in its <code>index.md</code> and in <code>site::GUIDE</code>) naming the screen's labels in <code>**bold**</code>, then <code>mise run site</code>; <code>site/README.md</code> says how pages and screenshots work.</li><li><strong>Tests</strong>: a <code>mod</code> in <code>tests/it.rs</code>; a walk and a budget row for a new user task.</li><li><strong>Promises</strong>: a short list in your README of what the app will never do (no telemetry, no account, nothing sent without a click...), each line held by a test where one can be (<a href="principles.html"><code>docs/principles.md</code></a>).</li></ol>
+<p>Read <a href="https://github.com/TerrorSquad/gpui-stack/blob/main/CLAUDE.md"><code>CLAUDE.md</code></a> for the rules, <a href="principles.html"><code>docs/principles.md</code></a> for how to keep the app simple as it grows, and <a href="lessons.html"><code>docs/lessons.md</code></a> before fighting GPUI.</p>
+<h2 id="6-releases">6. Releases</h2>
+<p>Every workflow starts only by hand (Actions &gt; Run workflow): <code>mise run check</code> and the pre-push hook are the gate. CI (<code>ci.yml</code>) runs on Linux only: macOS minutes are dear, and the Mac build is made on a Mac.</p>
+<ol><li>Run <strong>Release Please</strong>: it opens a release PR from the conventional commits (the version in <code>Cargo.toml</code>, <code>Cargo.lock</code> and the metainfo, and the metainfo's date on the PR's branch; before 1.0 a breaking change bumps the minor version). On its branch, write the version's few lines for people in <code>docs/whats-new.md</code> (the website's What's new leads with them; <code>mise run check</code> fails without them). Merge it, and run Release Please again: it tags the release and dispatches <code>release.yml</code>.</li><li><code>release.yml</code> (dist, from <code>dist-workspace.toml</code>) builds the Linux archives of the app and the CLI with a <code>.sha256</code> each, a CycloneDX SBOM, <code>cargo auditable</code> binaries and build attestations, on the Rust <code>mise.toml</code> pins (<code>.github/build-setup.yml</code>). It is generated: after changing <code>dist-workspace.toml</code>, run <code>dist generate</code> (<code>mise run check</code> fails when they disagree).</li><li>Run <strong>Release extras</strong> with the tag: it packs that release's binaries into the AppImage (<code>tools/appimage.sh build</code>), attests it, uploads it twice (<code>My-App-&lt;version&gt;-x86_64.AppImage</code> and the version-less <code>My-App-x86_64.AppImage</code> the website links) with their <code>.sha256</code>, and writes the release notes (with the macOS rows when the Mac zips are already there: steps 3 and 4 run in either order).</li><li>On a Mac, <code>tools/macos-release.sh v1.2.3</code>: builds both architectures from the tag, packs the <code>.app</code> zips with their <code>.sha256</code>, adds the macOS rows to the notes (unless they're there), and pushes the cask (<code>packaging/homebrew/*.rb.in</code>, filled) to <code>&lt;owner&gt;/homebrew-tap</code>. Make that repository once, empty, before the first release.</li></ol>
+<p>Locally: <code>mise run appimage</code> builds the AppImage in an Ubuntu 22.04 container (glibc 2.35 is the floor) and <code>mise run appimage-smoke</code> runs it under Xvfb on Ubuntu 22.04 and Debian 12. Both need Docker.</p>
+<p>The update check (<code>crates/core/src/update.rs</code>) ships off. To turn it on: set <code>ENABLED</code>, check <code>RELEASES_URL</code>, add an HTTP client of your choice for the one GET, and a switch in Settings (off by default).</p>
+<h2 id="7-going-public">7. Going public</h2>
+<p>In this order (the why is in <a href="lessons.html"><code>docs/lessons.md</code></a>, "Releasing and going public"):</p>
+<ol><li><strong>History scan.</strong> <code>mise run scrub</code> scans every commit of every ref (secrets, personal paths, emails, big blobs, images) into <code>target/scrub/</code>. Read <code>summary.txt</code>, then the details. A secret that was ever committed is rotated, not only deleted.</li><li><strong>Contact address.</strong> Replace <code>security@example.org</code> everywhere (step 3 above) with one you read; turn on private vulnerability reporting in the repository's Settings &gt; Security.</li><li><strong>Site and Pages.</strong> Rewrite every <code>&lt;!-- yours: ... --&gt;</code> in <code>site/</code> and the guide in <code>docs/guide/</code> (<code>mise run site</code>), remake <code>site/og.png</code> (<code>site/README.md</code>), set Settings &gt; Pages &gt; Source to "GitHub Actions", then run the <code>pages</code> workflow.</li><li><strong>Repository settings.</strong> Make it public; set the description, the website link and the topics; upload <code>site/og.png</code> as the social preview; protect <code>main</code>.</li><li><strong>First release.</strong> Steps 1 to 4 of Releases above. The cask and the site's download links only work once the repository and its release are public.</li><li><strong>Install both on real machines.</strong> The AppImage with the site's <code>curl</code> lines on a Linux desktop, the cask with <code>brew install --cask</code> on a Mac (Open Anyway the first time); open a <code>my-app://</code> link in each.</li></ol>
+<nav class="pager" aria-label="Previous and next">
+<a rel="next" href="principles.html"><small>Next</small>Principles</a>
+</nav>
+</div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© 2026 <a href="https://goranninkovic.com/">Goran Ninkovic</a>. MIT or Apache-2.0, at your option.</p>
+        <ul>
+          <li><a href="../docs/setup.html">Setting up</a></li>
+          <li><a href="../docs/principles.html">Principles</a></li>
+          <li><a href="../docs/lessons.html">Lessons</a></li>
+          <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

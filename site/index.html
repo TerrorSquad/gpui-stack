@@ -16,6 +16,7 @@
     <meta name="theme-color" content="#0e131b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
     <link rel="canonical" href="https://terrorsquad.github.io/gpui-stack/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GPUI Stack" />
@@ -40,11 +41,19 @@
         <nav aria-label="Main">
           <ul>
             <li><a href="#features">Features</a></li>
+            <li><a href="guide/">Guide</a></li>
+            <li><a href="whats-new.html">What's new</a></li>
             <li><a href="privacy.html">Privacy</a></li>
             <li><a href="faq.html">FAQ</a></li>
             <li><a href="#install">Install</a></li>
           </ul>
         </nav>
+        <fieldset class="theme" hidden>
+          <legend class="vh">Theme</legend>
+          <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+          <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </fieldset>
       </div>
     </header>
 
@@ -72,9 +81,14 @@
           <!-- yours: your main screen, light and dark (img/; README.md says how to make them) -->
           <figure class="frame fade">
             <picture>
-              <source srcset="img/notes-dark.png" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="img/notes-dark.webp 1x, img/notes-dark@2x.webp 2x"
+                data-dark
+                media="(prefers-color-scheme: dark)"
+              />
               <img
-                src="img/notes-light.png"
+                src="img/notes-light.webp"
+                srcset="img/notes-light.webp 1x, img/notes-light@2x.webp 2x"
                 width="1024"
                 height="700"
                 alt="The Notes screen: a sidebar with Notes, Settings and Help, a list of notes and the open note's title and text."
@@ -219,6 +233,7 @@ gpui-stack --install-app</code></pre>
         <!-- yours: the licence and the contact address (SECURITY.md's) -->
         <p>GPUI Stack is free software under the MIT or Apache-2.0 licence, at your option.</p>
         <ul>
+          <li><a href="guide/">Guide</a></li>
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="faq.html">FAQ</a></li>
           <li><a href="https://github.com/TerrorSquad/gpui-stack">GitHub</a></li>

@@ -7,3 +7,5 @@
 .forge
 mise.local.toml
 *.snap.new
+__pycache__/
+homepage/app/

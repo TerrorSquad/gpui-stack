@@ -47,6 +47,10 @@ run = "cargo nextest run -p gpui-stack-app --test it --profile monkey -E 'test(=
 description = "One fuzz target on nightly (rustup's, never pinned here): mise run fuzz -- notes_search [seconds]"
 run = "tools/fuzz.sh"
 
+[tasks.site]
+description = "The website's guide and What's new from docs/guide/ and CHANGELOG.md (tools/site.py); preview: python3 -m http.server -d site"
+run = "python3 tools/site.py"
+
 [tasks.rename]
 description = "Make the template yours: mise run rename -- \"My App\" my-app io.github.me.MyApp"
 run = "tools/rename.sh"
@@ -58,6 +62,8 @@ run = [
   "taplo fmt --check",
   "typos",
   "tools/scrub/tree.sh",
+  # the guide's pages (and the template's homepage) are what their Markdown makes, and their links lead somewhere
+  "python3 tools/site.py --check",
   # release.yml is dist's output: it fails when dist-workspace.toml and the workflow disagree
   "dist generate --check",
   "cargo clippy --workspace --all-targets -- -D warnings",

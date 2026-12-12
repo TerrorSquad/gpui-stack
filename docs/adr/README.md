@@ -1,7 +1,7 @@
 # Architecture decisions
 
 The decisions the template is built on, each rewritten from the app it came from in general terms. Record your own
-from 0007 on: context, decision, consequences, short.
+from 0008 on: context, decision, consequences, short.
 
 | ADR | Decision |
 |---|---|
@@ -11,3 +11,4 @@ from 0007 on: context, decision, consequences, short.
 | [0004](0004-action-registry.md) | One action registry; ids are the contract |
 | [0005](0005-single-instance-and-url-scheme.md) | One running app per user; later launches and links hand off |
 | [0006](0006-theming-and-qa.md) | Theme from one file; QA tools over a control registry |
+| [0007](0007-guide-on-the-site.md) | The guide and What's new live on the website |

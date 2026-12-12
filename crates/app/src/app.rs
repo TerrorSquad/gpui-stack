@@ -36,7 +36,6 @@ pub type Env = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 pub enum Screen {
     Notes,
     Settings(SettingsPage),
-    Help,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,6 +77,8 @@ pub struct GpuiStackApp {
     /// The palette's field while it is open.
     pub palette: Option<Entity<InputState>>,
     pub system: WindowAppearance,
+    /// The "Updated to" card is up: this version is newer than the one `prefs.json` `lastVersion` names.
+    pub whats_new: bool,
     focus: FocusHandle,
     /// The last save generation written: saves run off the UI thread, and an older one never lands after a newer.
     saved: Arc<Mutex<u64>>,
@@ -105,6 +106,13 @@ impl GpuiStackApp {
             (Notes::default(), Prefs::default())
         };
         let system = window.appearance();
+        let mut prefs = prefs;
+        let running = env!("CARGO_PKG_VERSION");
+        let whats_new = gpui_stack_core::update::updated(prefs.last_version.as_deref(), running);
+        if prefs.last_version.is_none() {
+            // a first run missed nothing: remembered, and written with the next save (starting writes nothing)
+            prefs.last_version = Some(running.into());
+        }
         look::apply(prefs.appearance.clone(), system, cx);
         actions::rebind(&prefs.keys, cx);
         let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search notes"));
@@ -146,6 +154,7 @@ impl GpuiStackApp {
             body,
             palette: None,
             system,
+            whats_new,
             focus: cx.focus_handle(),
             saved: Arc::new(Mutex::new(0)),
             generation: 0,
@@ -334,6 +343,51 @@ impl GpuiStackApp {
         self.set_look(cx);
     }
 
+    /// The update card's **What's new** (`open`: this version's notes on the site, in the browser) or **Dismiss**:
+    /// either way this version counts as seen.
+    pub fn whats_new_done(&mut self, open: bool, cx: &mut Context<Self>) {
+        let running = env!("CARGO_PKG_VERSION");
+        self.whats_new = false;
+        self.prefs.last_version = Some(running.into());
+        self.save_prefs();
+        if open {
+            crate::site::open(&format!("whats-new#{running}"), cx);
+        }
+        cx.notify();
+    }
+
+    /// After an update, once: "Updated to <version>", with **What's new** and **Dismiss**.
+    fn updated_card(cx: &mut Context<Self>) -> AnyElement {
+        let theme = cx.theme();
+        div()
+            .id("whats-new-notice")
+            .flex()
+            .flex_shrink_0()
+            .items_center()
+            .gap_3()
+            .px_3()
+            .py_2()
+            .bg(theme.muted)
+            .border_b_1()
+            .border_color(theme.border)
+            .child(
+                div()
+                    .flex_1()
+                    .child(format!("Updated to {}", env!("CARGO_PKG_VERSION"))),
+            )
+            .child(
+                chrome::button("whats-new-open", "What's new", Kind::Button)
+                    .outline()
+                    .small()
+                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(true, cx))),
+            )
+            .child(
+                chrome::icon_button("whats-new-dismiss", IconName::Close, "Dismiss")
+                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(false, cx))),
+            )
+            .into_any_element()
+    }
+
     /// Applies and saves the look after a change to `prefs.appearance`.
     pub fn set_look(&mut self, cx: &mut Context<Self>) {
         look::apply(self.prefs.appearance.clone(), self.system, cx);
@@ -440,11 +494,12 @@ impl GpuiStackApp {
                 "app.settings",
                 cx,
             ))
+            // the guide, on the website: never where you are
             .child(chrome::nav_row(
                 "nav-help",
                 IconName::CircleQuestionMark,
                 "Help",
-                self.screen == Screen::Help,
+                false,
                 "app.help",
                 cx,
             ))
@@ -607,8 +662,7 @@ impl Render for GpuiStackApp {
         let theme = cx.theme().clone();
         let content = match self.screen {
             Screen::Notes => self.notes_screen(cx),
-            Screen::Settings(page) => crate::settings::render(self, page, cx),
-            Screen::Help => crate::settings::help(window, cx),
+            Screen::Settings(page) => crate::settings::render(self, page, window, cx),
         };
         let palette = self.palette_overlay(window, cx);
         div()
@@ -635,7 +689,9 @@ impl Render for GpuiStackApp {
             .on_action(cx.listener(|app, _: &OpenAbout, window, cx| {
                 app.go(Screen::Settings(SettingsPage::About), window, cx);
             }))
-            .on_action(cx.listener(|app, _: &Help, window, cx| app.go(Screen::Help, window, cx)))
+            .on_action(cx.listener(|_, _: &Help, _, cx| {
+                crate::site::open("index", cx);
+            }))
             .on_action(cx.listener(|app, _: &Palette, window, cx| app.open_palette(window, cx)))
             .on_action(cx.listener(|app, _: &Back, window, cx| app.back(window, cx)))
             .on_action(cx.listener(|app, _: &ZoomIn, _, cx| {
@@ -665,6 +721,7 @@ impl Render for GpuiStackApp {
                                 .child(p),
                         )
                     })
+                    .when(self.whats_new, |d| d.child(Self::updated_card(cx)))
                     .child(div().flex().flex_col().flex_1().min_h_0().child(content))
                     .when_some(self.toast.clone(), |d, t| d.child(chrome::toast(t, cx))),
             )
