@@ -14,6 +14,10 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
 - `mise run test`: nextest only. `mise run app`: the window (release). `mise run dev -- ls`: the CLI.
 - `mise run screens` (`tools/smoke/linux.sh`): `tests/smoke.rs` in a native Linux container (a Mac can't run it);
   `mise run screens -- update` approves the new look: look at every changed PNG.
+- `mise run window-smoke` (`tools/smoke/xvfb.sh`): the real release window under Xvfb with lavapipe, driven by its
+  keys, `target/smoke/x-*.png` (look at them); `mise run install-smoke` (`tools/smoke/install.sh`): install, a
+  `gpui-stack://` link through `xdg-open` to the one window, uninstall, in a temporary HOME. On a Mac both run in the
+  screens container (`tools/smoke/linux.sh smoke|install`).
 - `mise run site` (`tools/site.py`): the guide's pages from `docs/guide/*.md` and What's new from `CHANGELOG.md` and
   `docs/whats-new.md` into `site/` (and the template's `homepage/` while it exists); `--check`, in `check`, fails on
   a stale page or a broken link. Preview: `python3 -m http.server -d site`.

@@ -10,6 +10,11 @@ cd "$(dirname "$0")/../.."
 shots=""
 [ "${1:-}" = update ] && shots=update
 run='mise trust -q && mise exec -- cargo nextest run -p gpui-stack-app --test smoke'
+# `tools/smoke/linux.sh smoke` runs the real-window smoke (tools/smoke/xvfb.sh) there, `install` the install smoke
+case "${1:-}" in
+  smoke) run='mise trust -q && mise exec -- tools/smoke/xvfb.sh' ;;
+  install) run='mise trust -q && mise exec -- tools/smoke/install.sh' ;;
+esac
 # One fixed tag, rebuilt every run from the layer cache; the context is only mise.toml's [tools] table, so other
 # mise.toml edits never rebuild the toolchain layer (docs/lessons.md).
 image=gpui-stack-smoke

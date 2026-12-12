@@ -40,6 +40,14 @@ run = "cargo nextest run --workspace --no-tests=pass"
 description = "The offscreen screenshot test (tests/smoke.rs) on this machine; on a Mac it skips: use `mise run screens`"
 run = "cargo nextest run -p gpui-stack-app --test smoke --no-tests=pass"
 
+[tasks.window-smoke]
+description = "The real release window under Xvfb, driven by its keys: target/smoke/x-*.png (on a Mac, in the screens container)"
+run = "tools/smoke/xvfb.sh"
+
+[tasks.install-smoke]
+description = "--install-desktop, a gpui-stack:// link through xdg-open, --uninstall-desktop, under Xvfb in a temporary HOME"
+run = "tools/smoke/install.sh"
+
 [tasks.screens]
 description = "tests/smoke.rs in a native Linux container, checked against tests/screens/linux/ (mise run screens -- update approves)"
 run = "tools/smoke/linux.sh"
