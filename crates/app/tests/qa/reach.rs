@@ -31,7 +31,10 @@ fn nothing_buried(cx: &mut TestAppContext) {
         let (_, wcx) = open_at(cx, d.path(), route);
         let here: Vec<&str> = wcx.update(|window, cx| available(window, cx).iter().map(|d| d.id).collect());
         for def in ACTIONS.iter().filter(|d| d.applies.contains(&kind)) {
-            if BURIED_OK.iter().any(|(id, _)| *id == def.id) {
+            // the ☰ menu exists only where there is no menu bar
+            if BURIED_OK.iter().any(|(id, _)| *id == def.id)
+                || (def.id == gpui_stack_app::app_menu::ACTION && !gpui_stack_app::app_menu::shown())
+            {
                 continue;
             }
             assert!(

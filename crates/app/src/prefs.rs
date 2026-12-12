@@ -1,5 +1,6 @@
-//! `<data>/prefs.json`: the appearance, key overrides and the update check's switch. Unknown keys a later version
-//! wrote are kept; a file that doesn't parse is reported and left alone, never written over with defaults.
+//! `<data>/prefs.json`: the appearance, key overrides, the update check's switch, and the welcome and hints put away.
+//! Unknown keys a later version wrote are kept; a file that doesn't parse is reported and left alone, never written
+//! over with defaults.
 
 use crate::actions::Overrides;
 use crate::look::Look;
@@ -17,6 +18,10 @@ pub struct Prefs {
     pub check_updates: bool,
     /// The version that last ran: a newer one shows the "Updated to" card once (`update::updated`).
     pub last_version: Option<String>,
+    /// The first-run welcome was put away (Start or Take the tour).
+    pub welcomed: bool,
+    /// The first-time hints put away with **Got it** (`hints::HINTS` ids); **Show tips again** empties it.
+    pub hints_seen: Vec<String>,
     /// Kept as they were: keys this version doesn't know.
     #[serde(flatten)]
     pub other: serde_json::Map<String, serde_json::Value>,

@@ -9,6 +9,7 @@ mod actions;
 mod features;
 mod install;
 mod look;
+mod onboarding;
 mod palette;
 mod prefs;
 mod qa;

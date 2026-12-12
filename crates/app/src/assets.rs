@@ -23,6 +23,8 @@ pub const USED: &[&str] = &[
     "icons/search.svg",
     "icons/settings.svg",
     "icons/check.svg",
+    "icons/menu.svg",
+    "icons/book-open.svg",
 ];
 
 pub struct AppAssets;

@@ -29,6 +29,13 @@ fn walks() -> Vec<(&'static str, Vec<Step>)> {
             "change-the-theme",
             vec![Step::Click("nav-settings"), Step::Click("theme-Dark")],
         ),
+        // from the first run's welcome to the tour's last step: Enter goes on, and ends it on the last
+        ("take-the-tour", {
+            let steps = gpui_stack_app::tours::steps_for(gpui_stack_app::app_menu::shown()).len();
+            let mut walk = vec![Step::Click("welcome-tour")];
+            walk.extend((0..steps).map(|_| Step::Key("enter".into())));
+            walk
+        }),
     ]
 }
 
@@ -76,6 +83,9 @@ fn click_budgets_hold(cx: &mut TestAppContext) {
                 wcx.update(|_, cx| view.read(cx).prefs.appearance.theme),
                 ThemePref::Dark
             ),
+            "take-the-tour" => {
+                assert!(wcx.update(|_, cx| view.read(cx).tour.is_none() && view.read(cx).prefs.welcomed));
+            }
             other => panic!("{other} has no goal"),
         }
         let budget = &b[name];

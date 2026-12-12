@@ -10,6 +10,7 @@
 | **Command palette** | Ctrl+K | ⌘K |
 | **Settings** | Ctrl+, | ⌘, |
 | **Help** | F1 | F1 |
+| **Menu** | F10 | (the menu bar) |
 
 **Help** opens this guide in your browser.
 

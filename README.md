@@ -12,7 +12,7 @@ feature (`notes`) showing the pattern to copy for your own domain.
 tests: its QA tools, screenshot tests, release kit and the lessons in [`docs/lessons.md`](docs/lessons.md), without
 its domain.
 
-Synced from Mezzotint bdf07268 on 2026-12-12. The template's own homepage: <https://gpui-stack.goranninkovic.com/>.
+Synced from Mezzotint fb51fb10 on 2026-12-12. The template's own homepage: <https://gpui-stack.goranninkovic.com/>.
 
 ## Quick start
 

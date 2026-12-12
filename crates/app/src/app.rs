@@ -4,27 +4,31 @@
 //! handled here with `on_action`.
 
 use crate::actions::{
-    self, Back, DeleteNote, FocusSearch, GoNotes, Help, NewNote, OpenAbout, OpenSettings, Palette, Quit, Redo, Undo,
-    WORKSPACE, ZoomIn, ZoomOut, ZoomReset,
+    self, AppMenu, Back, DeleteNote, FocusSearch, GoNotes, Help, NewNote, OpenAbout, OpenSettings, Palette, Quit, Redo,
+    ShowTips, TakeTour, Undo, WORKSPACE, ZoomIn, ZoomOut, ZoomReset,
 };
 use crate::chrome;
 use crate::look::{self, Zoom};
 use crate::prefs::Prefs;
 use crate::qa::{self, Kind};
+use crate::showme::{self, Place, Ring, Seen};
+use crate::tour_view::{TourDrawn, Touring};
 use crate::undo::Undo as History;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
-use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _};
+use gpui_kit::component::{ActiveTheme as _, Disableable as _, Selectable as _, Sizable as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
-    AnyElement, App, AppContext as _, Context, Entity, FocusHandle, Focusable, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, SharedString, StatefulInteractiveElement as _, Styled as _, Subscription,
-    TestSupportExt as _, Window, WindowAppearance, div, px, rems,
+    AnyElement, App, AppContext as _, Bounds, Context, DismissEvent, Entity, FocusHandle, Focusable,
+    InteractiveElement as _, IntoElement, KeyDownEvent, MouseDownEvent, ParentElement as _, Pixels, Render,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Subscription, Task, TestSupportExt as _, Window,
+    WindowAppearance, anchored, deferred, div, point, px, rems,
 };
 use gpui_stack_core::edits::Edit;
 use gpui_stack_core::notes::{Note, Notes};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 /// The window's title: the app's name and nothing about what is open.
 pub const TITLE: &str = gpui_stack_core::APP_NAME;
@@ -79,6 +83,17 @@ pub struct GpuiStackApp {
     pub system: WindowAppearance,
     /// The "Updated to" card is up: this version is newer than the one `prefs.json` `lastVersion` names.
     pub whats_new: bool,
+    /// The tour on screen (memory only).
+    pub tour: Option<Touring>,
+    /// Show me's ring: the control it points at, until when.
+    pub ring: Option<Ring>,
+    ring_timer: Option<Task<()>>,
+    /// The ☰ menu while it is open.
+    pub app_menu: Option<crate::app_menu::Open>,
+    /// Where the ☰ button was drawn last frame: the menu opens above it.
+    menu_at: Option<Bounds<Pixels>>,
+    /// A press on the ☰ button while its menu was open: the press closed it, and the click mustn't open it again.
+    menu_press: bool,
     focus: FocusHandle,
     /// The last save generation written: saves run off the UI thread, and an older one never lands after a newer.
     saved: Arc<Mutex<u64>>,
@@ -108,7 +123,8 @@ impl GpuiStackApp {
         let system = window.appearance();
         let mut prefs = prefs;
         let running = env!("CARGO_PKG_VERSION");
-        let whats_new = gpui_stack_core::update::updated(prefs.last_version.as_deref(), running);
+        // the welcome first: a data folder that never saw it gets it, and the update card waits for the next update
+        let whats_new = prefs.welcomed && gpui_stack_core::update::updated(prefs.last_version.as_deref(), running);
         if prefs.last_version.is_none() {
             // a first run missed nothing: remembered, and written with the next save (starting writes nothing)
             prefs.last_version = Some(running.into());
@@ -155,6 +171,12 @@ impl GpuiStackApp {
             palette: None,
             system,
             whats_new,
+            tour: None,
+            ring: None,
+            ring_timer: None,
+            app_menu: None,
+            menu_at: None,
+            menu_press: false,
             focus: cx.focus_handle(),
             saved: Arc::new(Mutex::new(0)),
             generation: 0,
@@ -399,12 +421,17 @@ impl GpuiStackApp {
         self.commit(cx);
         self.screen = screen;
         self.palette = None;
+        self.app_menu = None;
         self.focus.focus(window, cx);
         cx.notify();
     }
 
     pub fn open_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tour.is_some() {
+            return;
+        }
         self.commit(cx);
+        self.app_menu = None;
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("Type an action"));
         self.subscriptions.push(
             cx.subscribe_in(&input, window, |app, _, e: &InputEvent, window, cx| match e {
@@ -442,7 +469,12 @@ impl GpuiStackApp {
     }
 
     fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.palette.take().is_some() {
+        if self.tour.is_some() {
+            self.end_tour(window, cx);
+        } else if let Some(open) = self.app_menu.take() {
+            open.target.focus(window, cx);
+            cx.notify();
+        } else if self.palette.take().is_some() {
             self.focus.focus(window, cx);
             cx.notify();
         } else if self.screen != Screen::Notes {
@@ -463,7 +495,221 @@ impl GpuiStackApp {
         window.activate_window();
     }
 
-    fn sidebar(&self, cx: &App) -> AnyElement {
+    /// The first-run welcome is up: it wasn't put away yet.
+    #[must_use]
+    pub fn welcome_shown(&self) -> bool {
+        !self.prefs.welcomed
+    }
+
+    /// The welcome's **Start** or **Take the tour**: either way it shows no more.
+    pub fn welcome_done(&mut self, cx: &mut Context<Self>) {
+        self.prefs.welcomed = true;
+        self.save_prefs();
+        cx.notify();
+    }
+
+    /// The first-time hint drawn now: the screen's own, not put away yet, never during a tour or under the welcome.
+    #[must_use]
+    pub fn hint_shown(&self) -> Option<&'static crate::hints::Hint> {
+        if self.tour.is_some() || self.welcome_shown() {
+            return None;
+        }
+        crate::hints::for_screen(&self.screen).filter(|h| !self.prefs.hints_seen.iter().any(|s| s == h.id))
+    }
+
+    /// A hint's **Got it**: it shows no more.
+    pub fn hint_seen(&mut self, id: &str, cx: &mut Context<Self>) {
+        if !self.prefs.hints_seen.iter().any(|s| s == id) {
+            self.prefs.hints_seen.push(id.to_string());
+            self.save_prefs();
+        }
+        cx.notify();
+    }
+
+    /// Settings › About's **Show tips again**: every first-time hint shows again on its screen.
+    pub fn show_tips_again(&mut self, cx: &mut Context<Self>) {
+        self.prefs.hints_seen.clear();
+        self.save_prefs();
+        cx.notify();
+    }
+
+    /// Show me on the screen as it stands: rings the control named `id` for `RING_FOR`, or until a click or a key.
+    pub fn ring_control(&mut self, id: &'static str, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        self.ring = Some(Ring {
+            id,
+            until: now + showme::RING_FOR,
+        });
+        self.ring_timer = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(showme::RING_FOR).await;
+            let _ = this.update(cx, |app, cx| {
+                app.ring = None;
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+
+    /// What the ring found this frame: a click came (it goes), or the control isn't drawn. A tour's ring stays through
+    /// clicks (the scrim takes them), and its card says when the control isn't drawn.
+    fn ring_seen(&mut self, seen: Seen, cx: &mut Context<Self>) {
+        if let Some(t) = &mut self.tour {
+            if seen == Seen::Missing {
+                t.missing = true;
+                self.ring = None;
+            } else {
+                return;
+            }
+        } else {
+            // ponytail: a hint's control is always on its screen, so a miss outside a tour just drops the ring;
+            // say `showme::NOT_ON_SCREEN` in a notice once a hint can point somewhere it isn't
+            self.ring = None;
+        }
+        cx.notify();
+    }
+
+    /// Any key takes a hint's ring away once it is on screen (the key that pressed Show me mustn't).
+    fn key_seen(&mut self, cx: &mut Context<Self>) {
+        if self.tour.is_none() && self.ring.is_some() && showme::with_anchors(|a| a.ring.is_some()) {
+            self.ring = None;
+            cx.notify();
+        }
+    }
+
+    /// Starts the tour from where the window stands (`app.tour`, the welcome's **Take the tour**); not over another.
+    pub fn start_tour(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tour.is_some() {
+            return;
+        }
+        self.commit(cx);
+        self.palette = None;
+        self.app_menu = None;
+        self.tour = Some(Touring {
+            steps: crate::tours::steps_for(crate::app_menu::shown()),
+            at: 0,
+            start: self.screen,
+            back: window.focused(cx),
+            focus: cx.focus_handle(),
+            missing: false,
+        });
+        self.tour_step(0, window, cx);
+    }
+
+    /// Shows the tour's step `at`: its place, its control ringed until the tour moves on, the card holding the keys.
+    fn tour_step(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(step) = self.tour.as_ref().and_then(|t| t.steps.get(at).copied()) else {
+            return;
+        };
+        if self.screen != step.place.screen()
+            && !(step.place == Place::Settings && matches!(self.screen, Screen::Settings(_)))
+        {
+            self.go(step.place.screen(), window, cx);
+        }
+        // the last step's ring and card are the next frame's guess no more
+        cx.set_global(TourDrawn::default());
+        self.ring_timer = None;
+        self.ring = Some(Ring {
+            id: step.anchor,
+            // the tour's ring stays until the tour moves on
+            until: cx.background_executor().now() + Duration::from_hours(24),
+        });
+        if let Some(t) = &mut self.tour {
+            t.at = at;
+            t.missing = false;
+            t.focus.focus(window, cx);
+        }
+        cx.notify();
+    }
+
+    /// The tour's next step (Next, Right or Enter); Done on the last ends it.
+    pub fn tour_next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(t) = &self.tour else { return };
+        if t.last() {
+            self.end_tour(window, cx);
+        } else {
+            let at = t.at + 1;
+            self.tour_step(at, window, cx);
+        }
+    }
+
+    /// The tour's step before (Back or Left); nothing on the first.
+    pub fn tour_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(at) = self.tour.as_ref().and_then(|t| t.at.checked_sub(1)) {
+            self.tour_step(at, window, cx);
+        }
+    }
+
+    /// Ends the tour (Done, Skip tour, Esc): back to the screen it began on, the keyboard where it was. Nothing saved.
+    pub fn end_tour(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(t) = self.tour.take() else { return };
+        self.ring = None;
+        cx.set_global(TourDrawn::default());
+        if self.screen != t.start {
+            self.go(t.start, window, cx);
+        }
+        t.back.unwrap_or_else(|| self.focus.clone()).focus(window, cx);
+        cx.notify();
+    }
+
+    /// Opens the ☰ menu (`app.menu`: its button, or F10) for what has the keyboard now, or closes it. Not during a
+    /// tour, and only where the button is drawn (`app_menu::shown`).
+    pub fn toggle_app_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.menu_press) {
+            return;
+        }
+        if let Some(open) = self.app_menu.take() {
+            open.target.focus(window, cx);
+            cx.notify();
+            return;
+        }
+        if !crate::app_menu::shown() || self.tour.is_some() {
+            return;
+        }
+        self.palette = None;
+        let target = window.focused(cx).unwrap_or_else(|| self.focus.clone());
+        let menu = crate::app_menu::build(&target, window, cx);
+        let dismissed = cx.subscribe_in(&menu, window, |app, _, _: &DismissEvent, _, cx| {
+            app.app_menu = None;
+            cx.notify();
+        });
+        Focusable::focus_handle(menu.read(cx), cx).focus(window, cx);
+        self.app_menu = Some(crate::app_menu::Open {
+            menu,
+            target,
+            dismissed,
+        });
+        cx.notify();
+    }
+
+    /// The open ☰ menu, above its button at the sidebar's foot.
+    fn app_menu_overlay(&self) -> Option<AnyElement> {
+        let open = self.app_menu.as_ref()?;
+        let placed = match self.menu_at {
+            Some(b) => anchored()
+                .anchor(gpui_kit::Anchor::BottomLeft)
+                .position(point(b.origin.x, b.origin.y - px(4.))),
+            None => anchored().position(point(px(8.), px(8.))),
+        };
+        Some(deferred(placed.snap_to_window_with_margin(px(8.)).child(open.menu.clone())).into_any_element())
+    }
+
+    /// The ☰ button at the sidebar's foot, named for Show me.
+    fn app_menu_button(&self, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .flex_shrink_0()
+            // a press while the menu is open closes it (the menu's own press outside); its click mustn't reopen it
+            .capture_any_mouse_down(cx.listener(|app, _: &MouseDownEvent, _, _| {
+                app.menu_press = app.app_menu.is_some();
+            }))
+            .child(showme::anchor(
+                crate::app_menu::BUTTON,
+                chrome::action_button(crate::app_menu::BUTTON, crate::app_menu::ACTION)
+                    .selected(self.app_menu.is_some()),
+            ))
+            .into_any_element()
+    }
+
+    fn sidebar(&self, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme();
         let m = look::current(cx).metrics();
         div()
@@ -477,32 +723,36 @@ impl GpuiStackApp {
             .bg(theme.sidebar)
             .border_r_1()
             .border_color(theme.border)
-            .child(chrome::nav_row(
+            .child(showme::anchor(
                 "nav-notes",
-                IconName::StickyNote,
-                "Notes",
-                self.screen == Screen::Notes,
-                "app.notes",
-                cx,
+                chrome::nav_row(
+                    "nav-notes",
+                    IconName::StickyNote,
+                    "Notes",
+                    self.screen == Screen::Notes,
+                    "app.notes",
+                    cx,
+                ),
             ))
             .child(div().flex_1())
-            .child(chrome::nav_row(
+            .child(showme::anchor(
                 "nav-settings",
-                IconName::Settings,
-                "Settings",
-                matches!(self.screen, Screen::Settings(_)),
-                "app.settings",
-                cx,
+                chrome::nav_row(
+                    "nav-settings",
+                    IconName::Settings,
+                    "Settings",
+                    matches!(self.screen, Screen::Settings(_)),
+                    "app.settings",
+                    cx,
+                ),
             ))
             // the guide, on the website: never where you are
-            .child(chrome::nav_row(
+            .child(showme::anchor(
                 "nav-help",
-                IconName::CircleQuestionMark,
-                "Help",
-                false,
-                "app.help",
-                cx,
+                chrome::nav_row("nav-help", IconName::CircleQuestionMark, "Help", false, "app.help", cx),
             ))
+            // the ☰ menu: none on macOS, whose menu bar holds the same commands
+            .when(crate::app_menu::shown(), |d| d.child(self.app_menu_button(cx)))
             .into_any_element()
     }
 
@@ -539,7 +789,11 @@ impl GpuiStackApp {
             .h_full()
             .border_r_1()
             .border_color(theme.border)
-            .child(div().p_2().child(Input::new(&self.search).small()))
+            .child(
+                div()
+                    .p_2()
+                    .child(showme::anchor("search", Input::new(&self.search).small())),
+            )
             .child(div().id("note-list").flex_1().overflow_y_scroll().children(rows))
             .when(listed.is_empty() && !self.notes.notes.is_empty(), |d| {
                 d.child(
@@ -558,7 +812,7 @@ impl GpuiStackApp {
                 .child(chrome::toolbar(
                     "Note",
                     [
-                        chrome::action_button("new-note", "notes.new").into_any_element(),
+                        showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element(),
                         chrome::action_button("undo", "edit.undo")
                             .disabled(!self.undo.can_undo())
                             .into_any_element(),
@@ -579,7 +833,7 @@ impl GpuiStackApp {
                 .flex_1()
                 .child(chrome::toolbar(
                     "Notes",
-                    [chrome::action_button("new-note", "notes.new").into_any_element()],
+                    [showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element()],
                     cx,
                 ))
                 .child(chrome::empty_state(
@@ -598,6 +852,18 @@ impl GpuiStackApp {
             .child(list)
             .child(editor)
             .into_any_element()
+    }
+
+    /// Show me's ring, if one is up and not timed out: after the screen, so it paints over what it rings.
+    fn ring_overlay(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let app = cx.weak_entity();
+        showme::ring(
+            self.ring.filter(|r| r.until > cx.background_executor().now()),
+            move |seen, _: &mut Window, cx: &mut App| {
+                let _ = app.update(cx, |app, cx| app.ring_seen(seen, cx));
+            },
+            cx,
+        )
     }
 
     fn palette_overlay(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -659,12 +925,21 @@ impl Focusable for GpuiStackApp {
 impl Render for GpuiStackApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         qa::begin_frame(qa::screen_name(&self.screen));
+        self.menu_at = showme::clear(crate::app_menu::BUTTON);
         let theme = cx.theme().clone();
         let content = match self.screen {
             Screen::Notes => self.notes_screen(cx),
             Screen::Settings(page) => crate::settings::render(self, page, window, cx),
         };
         let palette = self.palette_overlay(window, cx);
+        let notice = if self.welcome_shown() {
+            Some(crate::welcome::card(self, window, cx))
+        } else {
+            self.hint_shown().map(|h| crate::hints::bar(h, window, cx))
+        };
+        let ring = self.ring_overlay(cx);
+        let tour = crate::tour_view::overlay(self, window, cx);
+        let menu = self.app_menu_overlay();
         div()
             .id("root")
             .key_context(WORKSPACE)
@@ -694,6 +969,12 @@ impl Render for GpuiStackApp {
             }))
             .on_action(cx.listener(|app, _: &Palette, window, cx| app.open_palette(window, cx)))
             .on_action(cx.listener(|app, _: &Back, window, cx| app.back(window, cx)))
+            .on_action(cx.listener(|app, _: &TakeTour, window, cx| app.start_tour(window, cx)))
+            .on_action(cx.listener(|app, _: &ShowTips, _, cx| app.show_tips_again(cx)))
+            .when(crate::app_menu::shown(), |root| {
+                root.on_action(cx.listener(|app, _: &AppMenu, window, cx| app.toggle_app_menu(window, cx)))
+            })
+            .capture_key_down(cx.listener(|app, _: &KeyDownEvent, _, cx| app.key_seen(cx)))
             .on_action(cx.listener(|app, _: &ZoomIn, _, cx| {
                 let z = app.prefs.appearance.zoom.zoomed_in();
                 app.set_zoom(z, cx);
@@ -721,11 +1002,15 @@ impl Render for GpuiStackApp {
                                 .child(p),
                         )
                     })
+                    .children(notice)
                     .when(self.whats_new, |d| d.child(Self::updated_card(cx)))
                     .child(div().flex().flex_col().flex_1().min_h_0().child(content))
                     .when_some(self.toast.clone(), |d, t| d.child(chrome::toast(t, cx))),
             )
             .children(palette)
+            .child(ring)
+            .children(tour)
+            .children(menu)
             .min_w(px(640.))
     }
 }
