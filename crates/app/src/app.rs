@@ -1017,6 +1017,7 @@ impl Render for GpuiStackApp {
 
 /// The app's key bindings and app-level handlers, in the library so the tests bind exactly what `main` does.
 pub fn bind_keys(cx: &mut App) {
+    actions::learn_field_keys(cx);
     let keys = actions::bindings(cx);
     cx.bind_keys(keys);
     cx.on_action(|_: &Quit, cx| cx.quit());

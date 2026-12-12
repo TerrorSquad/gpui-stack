@@ -58,7 +58,9 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
 
 - **Every user action is a registry row first** (`actions::ACTIONS`): id, label, sentence, keys, group, icon,
   `applies`. Its id is a contract (`prefs.json` `keys`): renaming needs a migration. An icon button for an action is
-  `chrome::action_button`, never a literal tooltip. The menu bar and palette read the table.
+  `chrome::action_button`, never a literal tooltip. The menu bar and palette read the table. An override never holds
+  an app key (`actions::APP_KEYS`: Quit's and Back's, the `FIXED` actions' own) or a key text fields use
+  (`is_field_key`); a new app-level key joins `APP_KEYS`, never a second check.
 - **Every change goes through `GpuiStackApp::apply_edit`** as one `Edit`, which records its undo and saves off the
   UI thread. Undo is an ordinary edit, never a file copy. Nothing writes around it.
 - **Every file write goes through `fsio`** (`fsio_is_the_only_writer`); data files are written atomically
