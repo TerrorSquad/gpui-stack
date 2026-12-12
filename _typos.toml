@@ -3,6 +3,8 @@
 extend-exclude = ["*.snap", "*.png"]
 
 [default.extend-words]
+# flate2, the deflate crate (docs/lessons.md)
+flate = "flate"
 
 [default]
 extend-ignore-re = ["PNGs"]

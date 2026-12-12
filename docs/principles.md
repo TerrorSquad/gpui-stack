@@ -1,6 +1,6 @@
 # Principles: many features, still simple
 
-Stillroom, the app this template came from, grew to thirty-odd milestones of features (search, organising, a
+Mezzotint, the app this template came from, grew to thirty-odd milestones of features (search, organising, a
 viewer, downloads, plugins, automation rules, encryption) and stayed a window a newcomer could find their way around
 in the first five minutes. That didn't come from taste alone: each principle below is held by a pattern in the
 code and a test that fails when someone forgets it. The first part is the philosophy; the second, the patterns,
@@ -94,7 +94,7 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
   needs it and why no default serves them; the default is chosen, never "off because unsure". Guard: a review step
   in the plan of any change that adds one, and Settings' pages fitting one screen (the approved screenshots) as a
   hard ceiling.
-- **Prune by evidence.** Stillroom's usage diary, a dev-build-only, opt-in log of action ids and screen kinds (no
+- **Prune by evidence.** Mezzotint's usage diary, a dev-build-only, opt-in log of action ids and screen kinds (no
   data, every field a static string, a test that release builds refuse the feature), shows which settings and
   actions nobody touches; those go, or move behind the palette. Template: *add* the review step now; the diary
   *when* the app has daily users to learn from.
@@ -149,14 +149,14 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
 - **Feedback at once, progress past a threshold.** A click changes something on screen in the same frame (a
   pressed state, a row selected, a spinner); work that may take longer than about a second says what it is doing
   ("Searching…") and can be left. Disk, network and heavy work run on `cx.background_spawn`; a result for an older
-  request never lands over a newer one. Guard: Stillroom timed common actions on its 50,000-picture library until
+  request never lands over a newer one. Guard: Mezzotint timed common actions on its 50,000-picture library until
   the result was drawn, asserting the UI thread was never held 50 ms, and the crawler fails a frame that hangs.
   Template: *has* the background rule; *add* the timed actions with the performance budgets below.
 
 ### Plain words
 
 - **Copy lint.** Labels, Help and What's new are checked for sentence case, `…` exactly on actions that open a
-  dialog, and banned words with what to say instead. Stillroom also checked verb-first buttons (with a list of
+  dialog, and banned words with what to say instead. Mezzotint also checked verb-first buttons (with a list of
   nouns allowed) and **synonyms**: one word per thing, so "recovery key" can't also appear as "library key".
   Strings built at runtime (errors, toasts) are kept to the same words by hand. Template: *has* case, `…` and
   banned words; *add* verbs and synonyms when the vocabulary grows.
@@ -200,7 +200,7 @@ Each pattern: what it is and why, the kind of test that guards it, and **Templat
 
 - **Screens against approved copies.** Every screen drawn offscreen in light and dark and compared with an approved
   PNG; a change is reviewed as a picture. Template: *has it* (ADR 0003).
-- **Performance budgets on a big library.** A synthetic data set at the size you promise (Stillroom: 50,000
+- **Performance budgets on a big library.** A synthetic data set at the size you promise (Mezzotint: 50,000
   pictures), and benches that assert: frame median and worst, warm and cold start, memory after scrolling, and
   common actions timed until the result is drawn with the UI thread never held over 50 ms. Plus a binary size
   ceiling. Template: *add* once there is something big to draw.
