@@ -29,8 +29,9 @@ jobs:
       - id: folder
         run: |
           if [ "$GITHUB_REPOSITORY" = TerrorSquad/gpui-stack ] && [ -d homepage ]; then
-            # the sample app's own site too, under app/ (homepage/guide/ sends the app's Help there)
-            cp -r site homepage/app
+            # the sample app's own site too, under app/ (homepage/guide/ sends the app's Help there), with a bar
+            # saying it's the starter site
+            python3 homepage/build.py --app homepage/app
             echo "path=homepage" >> "$GITHUB_OUTPUT"
           else
             echo "path=site" >> "$GITHUB_OUTPUT"

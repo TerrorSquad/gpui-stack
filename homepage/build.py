@@ -8,6 +8,7 @@ removes this folder, since an app made from the template has its own site/.
 
 import importlib.util
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -105,7 +106,44 @@ def stubs():
     return out
 
 
+# The bar on top of every page under app/: the starter site keeps its own plain look (an app's site shouldn't inherit
+# this page's), so it says what it is and leads back. Graphite and sodium yellow in both themes, self-contained
+# (no stylesheet path to get right at each depth); light text on graphite and the yellow link are over 12:1.
+EXHIBIT = """<div class="gs-exhibit" role="note" aria-label="About this page">
+      <style>
+        .gs-exhibit { background: #121418; color: #e8e6e1; border-bottom: 2px solid #ffc83d;
+          font: 0.8rem/1.5 ui-monospace, 'JetBrains Mono', 'SF Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+          padding: 0.45rem 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; justify-content: space-between; }
+        .gs-exhibit p { margin: 0; }
+        .gs-exhibit code { font: inherit; color: #ffd266; background: none; border: 0; padding: 0; }
+        .gs-exhibit a { color: #ffd266; text-underline-offset: 3px; white-space: nowrap; }
+        .gs-exhibit a:focus-visible { outline: 3px solid #ffd266; outline-offset: 2px; border-radius: 3px; }
+      </style>
+      <p>This is the website your app starts with: its guide, What's new and privacy pages, built by
+        <code>tools/site.py</code>.</p>
+      <a href="/">← gpui-stack</a>
+    </div>
+    """
+
+
+def exhibit(dest):
+    """pages.yml's copy of site/ under app/: site/ as it is, the bar added to every page (after the skip link, which
+    stays the first Tab stop). site/ itself never has it, so an app made from the template never does."""
+    dest = Path(dest)
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(site.SITE, dest)
+    for page in dest.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        text, n = re.subn(r'(<body[^>]*>\s*(?:<a class="skip"[^>]*>.*?</a>\s*)?)', lambda m: m[1] + EXHIBIT, text, count=1)
+        if not n:
+            sys.exit(f"{page}: no <body>")
+        page.write_text(text, encoding="utf-8")
+
+
 def main():
+    if "--app" in sys.argv:
+        exhibit(sys.argv[sys.argv.index("--app") + 1])
+        return
     check = "--check" in sys.argv
     built = pages()
     stale = [f for f in SHARED if not (HOME / f).exists() or (HOME / f).read_bytes() != (site.SITE / f).read_bytes()]
