@@ -1,4 +1,7 @@
 # taplo: TOML formatting, checked by `mise run check` and CI. Kept close to how the files were written by hand.
+# build output (the screens container's copy of mise.toml) isn't ours to format
+exclude = ["target/**", "fuzz/target/**"]
+
 [formatting]
 column_width = 120
 align_comments = false
