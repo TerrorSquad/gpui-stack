@@ -86,10 +86,19 @@ fn replay(cx: &mut TestAppContext, steps: &[Step]) -> Option<String> {
             (ids.len() != app.notes.notes.len()).then_some("two notes share an id")
         });
         if let Some(b) = broken {
+            close(wcx);
             return Some(format!("step {i} ({step:?}): {b}"));
         }
     }
+    close(wcx);
     None
+}
+
+/// Closes a walk's window: the tour's and Show me's placement is app-wide (the app has one window), so two windows
+/// each in a tour would re-place each other's card every frame and never settle.
+fn close(cx: &mut VisualTestContext) {
+    cx.update(|window, _| window.remove_window());
+    cx.run_until_parked();
 }
 
 /// Drops steps while the walk still fails: the shortest walk that shows the bug.

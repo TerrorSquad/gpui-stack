@@ -380,34 +380,19 @@ impl GpuiStackApp {
 
     /// After an update, once: "Updated to <version>", with **What's new** and **Dismiss**.
     fn updated_card(cx: &mut Context<Self>) -> AnyElement {
-        let theme = cx.theme();
-        div()
-            .id("whats-new-notice")
-            .flex()
-            .flex_shrink_0()
-            .items_center()
-            .gap_3()
-            .px_3()
-            .py_2()
-            .bg(theme.muted)
-            .border_b_1()
-            .border_color(theme.border)
-            .child(
-                div()
-                    .flex_1()
-                    .child(format!("Updated to {}", env!("CARGO_PKG_VERSION"))),
-            )
-            .child(
-                chrome::button("whats-new-open", "What's new", Kind::Button)
-                    .outline()
-                    .small()
-                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(true, cx))),
-            )
-            .child(
-                chrome::icon_button("whats-new-dismiss", IconName::Close, "Dismiss")
-                    .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(false, cx))),
-            )
-            .into_any_element()
+        chrome::banner(
+            "whats-new-notice",
+            IconName::Info,
+            format!("Updated to {}", env!("CARGO_PKG_VERSION")),
+            [chrome::button("whats-new-open", "What's new", Kind::Button)
+                .outline()
+                .small()
+                .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(true, cx)))
+                .into_any_element()],
+            chrome::icon_button("whats-new-dismiss", IconName::Close, "Dismiss")
+                .on_click(cx.listener(|app, _, _, cx| app.whats_new_done(false, cx))),
+            cx,
+        )
     }
 
     /// Applies and saves the look after a change to `prefs.appearance`.
@@ -811,6 +796,7 @@ impl GpuiStackApp {
                 .min_w_0()
                 .child(chrome::toolbar(
                     "Note",
+                    None,
                     [
                         showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element(),
                         chrome::action_button("undo", "edit.undo")
@@ -833,6 +819,7 @@ impl GpuiStackApp {
                 .flex_1()
                 .child(chrome::toolbar(
                     "Notes",
+                    Some(count(self.notes.notes.len())),
                     [showme::anchor("new-note", chrome::action_button("new-note", "notes.new")).into_any_element()],
                     cx,
                 ))
@@ -840,6 +827,7 @@ impl GpuiStackApp {
                     IconName::StickyNote,
                     "No note open",
                     "Start one with New note, or pick one on the left.",
+                    "notes",
                     cx,
                 ))
                 .into_any_element()
@@ -1012,6 +1000,15 @@ impl Render for GpuiStackApp {
             .children(tour)
             .children(menu)
             .min_w(px(640.))
+    }
+}
+
+/// "1 note", "3 notes": the Notes toolbar's count.
+fn count(n: usize) -> SharedString {
+    if n == 1 {
+        "1 note".into()
+    } else {
+        format!("{n} notes").into()
     }
 }
 

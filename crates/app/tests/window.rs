@@ -77,3 +77,43 @@ fn a_damaged_notes_file_is_said_and_left_alone(cx: &mut TestAppContext) {
     assert!(cx.update(|_, cx| view.read(cx).problem.is_some()));
     assert_eq!(std::fs::read_to_string(Notes::path(d.path())).unwrap(), "{ damaged");
 }
+
+#[gpui_kit::test]
+fn toolbar_count_whole_or_gone(cx: &mut TestAppContext) {
+    use gpui_kit::test::TestWindowExt as _;
+    use gpui_stack_app::look::{self, Look, TextSize};
+    let d = tempfile::tempdir().unwrap();
+    let (_view, cx) = start(cx, d.path());
+    for (w, size) in [
+        (1600., TextSize::Default),
+        (640., TextSize::Default),
+        (640., TextSize::Larger),
+    ] {
+        cx.simulate_resize(gpui_kit::size(gpui_kit::px(w), gpui_kit::px(600.)));
+        cx.update(|window, cx| {
+            let look = Look {
+                text_size: size,
+                ..Look::default()
+            };
+            look::apply(look, window.appearance(), cx);
+        });
+        frames(cx);
+        let (shown, text) = cx.update(|window, cx| {
+            window.render_frame(cx);
+            (
+                window.find("toolbar-meta").bounds(),
+                window.find("toolbar-meta-text").bounds(),
+            )
+        });
+        let half = gpui_kit::px(0.5);
+        let inside = text.left() >= shown.left() - half
+            && text.right() <= shown.right() + half
+            && text.top() >= shown.top() - half
+            && text.bottom() <= shown.bottom() + half;
+        let gone = text.top() >= shown.bottom();
+        assert!(inside || gone, "{w} {size:?}: the count cut: {text:?} in {shown:?}");
+        if w > 1500. {
+            assert!(inside, "room to spare: the count shows");
+        }
+    }
+}
