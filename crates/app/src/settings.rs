@@ -1,12 +1,11 @@
-//! Settings (Appearance, Keys, About) and the Help screen. Each page reads and changes `GpuiStackApp::prefs`; a
+//! Settings: Appearance, Keys (the keys bound now, by group) and About. Each page reads and changes `GpuiStackApp::prefs`; a
 //! change applies at once and is saved.
 
 use crate::actions::{self, Group};
 use crate::app::{GpuiStackApp, Screen, SettingsPage};
 use crate::chrome;
-use crate::help;
 use crate::look::{Accent, TextSize, ThemePref};
-use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::component::{ActiveTheme as _, Sizable as _};
 use gpui_kit::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div, rems,
@@ -24,7 +23,7 @@ fn row(label: &'static str, control: impl IntoElement) -> AnyElement {
         .into_any_element()
 }
 
-pub fn render(app: &GpuiStackApp, page: SettingsPage, cx: &mut Context<GpuiStackApp>) -> AnyElement {
+pub fn render(app: &GpuiStackApp, page: SettingsPage, window: &Window, cx: &mut Context<GpuiStackApp>) -> AnyElement {
     let tabs = SettingsPage::ALL.map(|p| {
         let id = format!("settings-{}", p.label().to_lowercase());
         chrome::choice(gpui_kit::SharedString::from(id), p.label(), p == page)
@@ -33,7 +32,7 @@ pub fn render(app: &GpuiStackApp, page: SettingsPage, cx: &mut Context<GpuiStack
     });
     let body = match page {
         SettingsPage::Appearance => appearance(app, cx),
-        SettingsPage::Keys => keys(cx),
+        SettingsPage::Keys => keys(window, cx),
         SettingsPage::About => about(cx),
     };
     div()
@@ -117,16 +116,23 @@ fn accent_label(a: Accent) -> &'static str {
     }
 }
 
-fn keys(cx: &App) -> AnyElement {
+/// Every action by group, with the keys bound to it now and the id `prefs.json` `keys` names it by.
+fn keys(window: &Window, cx: &App) -> AnyElement {
     let theme = cx.theme();
-    let rows = actions::ACTIONS.iter().map(|d| {
+    let groups = Group::ALL.map(|g| {
+        let rows = actions::ACTIONS.iter().filter(|d| d.group == g).map(|d| {
+            div()
+                .flex()
+                .gap_3()
+                .py_1()
+                .child(div().w(rems(12.)).child(d.label))
+                .child(div().w(rems(11.)).child(actions::keys_now(d, window)))
+                .child(div().text_color(theme.muted_foreground).child(d.id))
+        });
         div()
-            .flex()
-            .gap_3()
-            .py_1()
-            .child(div().w(rems(12.)).child(d.label))
-            .child(div().w(rems(10.)).text_color(theme.muted_foreground).child(d.id))
-            .child(div().child(d.keys.join("  ")))
+            .pb_3()
+            .child(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(g.title()))
+            .children(rows)
     });
     div()
         .flex()
@@ -136,7 +142,7 @@ fn keys(cx: &App) -> AnyElement {
                 .pb_2()
                 .child("To change a key, add it to `keys` in prefs.json by the action's id."),
         )
-        .children(rows)
+        .children(groups)
         .into_any_element()
 }
 
@@ -159,61 +165,15 @@ fn about(cx: &App) -> AnyElement {
                 .child(format!("Licence: {}", env!("CARGO_PKG_LICENSE"))),
         )
         .child(div().text_color(theme.muted_foreground).child(check))
-        .into_any_element()
-}
-
-/// Help: every topic with its keys filled in, the cheat-sheet from the registry, and what's new.
-pub fn help(window: &Window, cx: &App) -> AnyElement {
-    let theme = cx.theme();
-    let topics = help::TOPICS.iter().map(|t| {
-        let body = actions::fill_keys(t.body, |id| actions::keys_for(id, window)).replace("**", "");
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .pb_4()
-            .child(chrome::section_title(t.title))
-            .child(body)
-    });
-    let cheat = Group::ALL.map(|g| {
-        let rows = actions::cheat_rows(g, window)
-            .into_iter()
-            .map(|(keys, label, description)| {
-                div()
-                    .flex()
-                    .gap_3()
-                    .py_1()
-                    .child(div().w(rems(8.)).child(keys))
-                    .child(div().w(rems(10.)).child(label))
-                    .child(div().text_color(theme.muted_foreground).child(description))
-            });
-        div()
-            .pb_3()
-            .child(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(g.title()))
-            .children(rows)
-    });
-    let news = help::WHATS_NEW.iter().map(|(date, lines)| {
-        div()
-            .pb_2()
-            .child(div().text_color(theme.muted_foreground).child(*date))
-            .children(lines.iter().map(|l| div().child(*l)))
-    });
-    div()
-        .flex()
-        .flex_col()
-        .flex_1()
-        .child(chrome::toolbar("Help", [], cx))
         .child(
-            div()
-                .id("help-body")
-                .flex_1()
-                .overflow_y_scroll()
-                .p_4()
-                .children(topics)
-                .child(chrome::section_title("Keys"))
-                .children(cheat)
-                .child(chrome::section_title("What's new"))
-                .children(news),
+            div().pt_2().child(
+                chrome::button("about-whats-new", "What's new", crate::qa::Kind::Button)
+                    .outline()
+                    .small()
+                    .on_click(|_, _, cx| {
+                        crate::site::open(&format!("whats-new#{}", env!("CARGO_PKG_VERSION")), cx);
+                    }),
+            ),
         )
         .into_any_element()
 }

@@ -10,7 +10,7 @@ use gpui_stack_app::qa::{Control, Kind, noted};
 /// Every place the window can be: a new `Screen` or Settings page is a row here (`routes_cover_every_screen`).
 #[must_use]
 pub fn routes() -> Vec<Screen> {
-    let mut all = vec![Screen::Notes, Screen::Help];
+    let mut all = vec![Screen::Notes];
     all.extend(SettingsPage::ALL.map(Screen::Settings));
     all
 }
@@ -19,13 +19,13 @@ pub fn routes() -> Vec<Screen> {
 #[allow(dead_code)]
 fn needs(s: Screen) {
     match s {
-        Screen::Notes | Screen::Help | Screen::Settings(_) => {}
+        Screen::Notes | Screen::Settings(_) => {}
     }
 }
 
 #[test]
 fn routes_cover_every_screen() {
-    assert_eq!(routes().len(), 2 + SettingsPage::ALL.len());
+    assert_eq!(routes().len(), 1 + SettingsPage::ALL.len());
 }
 
 /// Actions the crawler doesn't run: each says why.

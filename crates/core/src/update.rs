@@ -60,3 +60,13 @@ pub fn newer(answer: &[u8], running: &str) -> Option<Newer> {
 pub fn due(enabled: bool, on: bool, last: Option<u64>, now: u64) -> bool {
     enabled && on && last.is_none_or(|l| now.saturating_sub(l) >= EVERY_MS)
 }
+
+/// Whether `running` is newer than `last`, the version the app last ran (`prefs.json` `lastVersion`): the "Updated
+/// to" card is due. Never on a first run (`None`), a version that doesn't read or a downgrade.
+#[must_use]
+pub fn updated(last: Option<&str>, running: &str) -> bool {
+    match (last.and_then(|l| Version::parse(l).ok()), Version::parse(running)) {
+        (Some(last), Ok(running)) => running > last,
+        _ => false,
+    }
+}

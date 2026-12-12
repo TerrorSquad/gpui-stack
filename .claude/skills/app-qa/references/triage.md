@@ -9,8 +9,8 @@ Decide in this order. Write the outcome next to the finding (in the review file 
   shrunk monkey walk), watch it fail, then fix.
 - A behaviour bug on one screen: a `#[gpui_kit::test]` in the screen's test module that does the steps and asserts
   the right outcome.
-- A small fix lands in the same branch, test first (`superpowers:test-driven-development`), with a `WHATS_NEW` line
-  when users can see it and the Help topic updated when a label changes.
+- A small fix lands in the same branch, test first (`superpowers:test-driven-development`), with its guide page
+  updated when users can see it or a label changes.
 - Never "fix" a check by adding to an exemption list (`NEVER_RUN`, `BURIED_OK`, `PROPER`) unless the behaviour is right and the check can't see it; the reason goes in the entry.
 
 ## 2. A roadmap item (a design change, or too big for the branch)

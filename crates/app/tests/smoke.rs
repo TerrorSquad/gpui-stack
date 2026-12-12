@@ -230,8 +230,6 @@ fn screenshots() {
         shot.act(|app, window, cx| app.go(Screen::Settings(page), window, cx));
         shot.twins(&format!("settings-{}", page.label().to_lowercase()));
     }
-    shot.act(|app, window, cx| app.go(Screen::Help, window, cx));
-    shot.twins("help");
     shot.act(|app, window, cx| {
         app.go(Screen::Notes, window, cx);
         app.open_palette(window, cx);

@@ -1,6 +1,6 @@
 //! The action registry (docs/adr/0004): every user action with a stable id, a label, a sentence, its default keys
-//! and the GPUI action that runs it. Key bindings, the menu bar, icon buttons' tooltips, the palette and Help's
-//! cheat-sheet all read this one table. Whether an action is available is GPUI's dispatch tree: some element on the
+//! and the GPUI action that runs it. Key bindings, the menu bar, icon buttons' tooltips, the palette and Settings'
+//! Keys all read this one table. Whether an action is available is GPUI's dispatch tree: some element on the
 //! focus path handles it.
 //!
 //! A new user action is a row here first. Its id is a contract (`prefs.json` `keys` names it): renaming one needs
@@ -39,7 +39,7 @@ actions!(edit, [Undo, Redo]);
 /// The root's key context: actions bound "everywhere" are bound in it.
 pub const WORKSPACE: &str = "Workspace";
 
-/// What an action is about: its cheat-sheet section.
+/// What an action is about: its section in Settings' Keys and the menus.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Group {
     App,
@@ -68,17 +68,16 @@ impl Group {
 pub enum ScreenKind {
     Notes,
     Settings,
-    Help,
 }
 
-const EVERYWHERE: &[ScreenKind] = &[ScreenKind::Notes, ScreenKind::Settings, ScreenKind::Help];
+const EVERYWHERE: &[ScreenKind] = &[ScreenKind::Notes, ScreenKind::Settings];
 
 pub struct ActionDef {
     /// "notes.new": the stable contract (saved key overrides name it).
     pub id: &'static str,
     /// "New note": menus, tooltips, the palette.
     pub label: &'static str,
-    /// One plain sentence: the cheat-sheet and the palette.
+    /// One plain sentence: the palette and the tooltips.
     pub description: &'static str,
     /// Default keystrokes in GPUI syntax ("secondary-n": cmd on macOS, ctrl elsewhere).
     pub keys: &'static [&'static str],
@@ -128,10 +127,10 @@ table! {
     "app.about" => OpenAbout, App, [], Some(IconName::Info), EVERYWHERE,
         "About", "Shows the version and the licence.";
     "app.help" => Help, App, ["f1"], Some(IconName::CircleQuestionMark), EVERYWHERE,
-        "Help", "Opens Help: how things work, the keys and what's new.";
+        "Help", "Opens the guide on the website, in your browser.";
     "app.palette" => Palette, App, ["secondary-k", "secondary-shift-p"], None, EVERYWHERE,
         "Command palette", "Finds and runs any action by name.";
-    "app.back" => Back, App, ["escape"], None, &[ScreenKind::Settings, ScreenKind::Help],
+    "app.back" => Back, App, ["escape"], None, &[ScreenKind::Settings],
         "Back", "Closes the palette, or goes back to your notes.";
     "notes.new" => NewNote, Notes, ["secondary-n"], Some(IconName::Plus), &[ScreenKind::Notes],
         "New note", "Starts a new, empty note.";
@@ -323,8 +322,8 @@ pub fn keys_for(id: &str, window: &Window) -> String {
     find(id).map_or_else(String::new, |d| keys_now(d, window))
 }
 
-/// `text` with each `{key:<id>}` replaced by the keys bound to that action now, in backticks: Help never writes a key
-/// out, so a rebinding is never contradicted by the help text.
+/// `text` with each `{key:<id>}` replaced by the keys bound to that action now, in backticks: Text in the app
+/// never writes a key out, so a rebinding is never contradicted by it.
 #[must_use]
 pub fn fill_keys(text: &str, keys_of: impl Fn(&str) -> String) -> String {
     let mut out = String::with_capacity(text.len());
@@ -341,17 +340,4 @@ pub fn fill_keys(text: &str, keys_of: impl Fn(&str) -> String) -> String {
     }
     out.push_str(rest);
     out
-}
-
-/// The cheat-sheet's rows for `group`: (keys, label, description), only actions with a key.
-#[must_use]
-pub fn cheat_rows(group: Group, window: &Window) -> Vec<(String, &'static str, &'static str)> {
-    ACTIONS
-        .iter()
-        .filter(|d| d.group == group)
-        .filter_map(|d| {
-            let keys = keys_now(d, window);
-            (!keys.is_empty()).then_some((keys, d.label, d.description))
-        })
-        .collect()
 }

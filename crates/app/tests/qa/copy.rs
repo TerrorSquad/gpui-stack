@@ -1,9 +1,8 @@
-//! The copy lint over the registry's labels, Help and What's new: sentence case, `…` exactly for an action that
+//! The copy lint over the registry's labels: sentence case, `…` exactly for an action that
 //! opens a dialog, and none of the banned words. Strings built at runtime (errors, toasts) are kept to the same
 //! words by hand.
 
 use gpui_stack_app::actions::ACTIONS;
-use gpui_stack_app::help::{TOPICS, WHATS_NEW};
 
 /// Words that keep their capital inside a label: names. Each with its reason.
 pub const PROPER: &[(&str, &str)] = &[("GPUI", "a product name"), ("Stack", "part of the app's name")];
@@ -35,9 +34,6 @@ fn labels_are_sentence_case() {
     for d in ACTIONS {
         sentence_case(d.label).unwrap();
     }
-    for t in TOPICS {
-        sentence_case(t.title).unwrap();
-    }
 }
 
 #[test]
@@ -50,11 +46,7 @@ fn ellipsis_exactly_for_dialogs() {
 
 #[test]
 fn no_banned_words() {
-    let texts = ACTIONS
-        .iter()
-        .flat_map(|d| [d.label, d.description])
-        .chain(TOPICS.iter().flat_map(|t| [t.title, t.body]))
-        .chain(WHATS_NEW.iter().flat_map(|(_, lines)| lines.iter().copied()));
+    let texts = ACTIONS.iter().flat_map(|d| [d.label, d.description]);
     for text in texts {
         let lower = text.to_lowercase();
         for (word, instead) in BANNED {

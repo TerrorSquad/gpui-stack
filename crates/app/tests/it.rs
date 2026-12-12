@@ -7,7 +7,6 @@ mod common;
 
 mod actions;
 mod features;
-mod help;
 mod install;
 mod look;
 mod palette;
@@ -15,5 +14,6 @@ mod prefs;
 mod qa;
 mod release;
 mod rename;
+mod site;
 mod undo;
 mod window;

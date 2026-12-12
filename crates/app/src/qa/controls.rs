@@ -28,7 +28,6 @@ pub fn screen_name(screen: &Screen) -> &'static str {
     match screen {
         Screen::Notes => "notes",
         Screen::Settings(_) => "settings",
-        Screen::Help => "help",
     }
 }
 
