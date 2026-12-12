@@ -40,6 +40,14 @@ fn cask_names_release_files() {
         )));
         assert!(mac.contains(&format!("\"$bins/{bin}\"")));
     }
+    // Release extras writes the macOS rows itself when the script ran first: the same zip names
+    let extras = repo_file(".github/workflows/release-extras.yml");
+    for arch in ["aarch64", "x86_64"] {
+        assert!(
+            extras.contains(&format!("GPUI-Stack-$VERSION-macos-{arch}.zip")),
+            "{arch}"
+        );
+    }
     for ci in [
         ".github/workflows/ci.yml",
         ".github/workflows/release.yml",
@@ -54,7 +62,7 @@ fn cask_names_release_files() {
 }
 
 /// The desktop file and metainfo are named after `install::APP_ID` and open its scheme; the metainfo's newest
-/// `<release>` is this version, dated with What's new's newest entry.
+/// `<release>` is this version, dated as the changelog's newest release (What's new's newest entry before the first).
 #[test]
 fn packaging_matches_the_app() {
     let desktop = repo_file(&format!("packaging/linux/{APP_ID}.desktop"));
@@ -76,11 +84,26 @@ fn packaging_matches_the_app() {
         release[from..].split('"').next().unwrap().to_owned()
     };
     assert_eq!(attr("version"), env!("CARGO_PKG_VERSION"));
-    assert_eq!(
-        attr("date"),
-        gpui_stack_app::help::WHATS_NEW[0].0,
-        "the newest release is What's new's newest date"
-    );
+    // release-please's run dates it on the release PR as the changelog it writes; before the first release there is
+    // no changelog, and What's new's newest date stands in
+    match std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../CHANGELOG.md")) {
+        Ok(changelog) => {
+            let newest = changelog
+                .lines()
+                .find(|l| l.starts_with("## "))
+                .expect("a release in the changelog");
+            assert!(
+                newest.starts_with(&format!("## [{}]", attr("version")))
+                    && newest.ends_with(&format!("({})", attr("date"))),
+                "the newest release is the changelog's newest: {newest}"
+            );
+        }
+        Err(_) => assert_eq!(
+            attr("date"),
+            gpui_stack_app::help::WHATS_NEW[0].0,
+            "before the first release, the metainfo's date is What's new's newest"
+        ),
+    }
 }
 
 /// The one contact address (SETUP.md: replace it before going public) is the same in every file that names one.

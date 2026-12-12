@@ -86,7 +86,8 @@ jobs:
 
   # The release page: what to download first, each file linked, then GitHub's own notes (every pull request with its
   # author, first-time contributors, the compare link) in place of release-please's commit list, which CHANGELOG.md
-  # keeps. tools/macos-release.sh adds the macOS rows under the table's header.
+  # keeps. tools/macos-release.sh adds the macOS rows under the table's header, or this writes them when the Mac zips
+  # are already on the release: either may run first.
   notes:
     needs: [tag, appimage]
     if: needs.tag.outputs.tag != ''
@@ -104,14 +105,25 @@ jobs:
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           link() { echo "[$1]($url/$1)"; }
           generated=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body)
+          # the Mac build (tools/macos-release.sh, on a Mac) may have run first: its zips on the release get their
+          # rows here, so the two can run in either order (the script skips its rows when the notes already hold them)
+          mac="" unsigned=""
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+              | grep -qx "GPUI-Stack-$VERSION-macos-aarch64.zip"; then
+            brew_tap=$(printf '%s' "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')/tap
+            mac="| macOS, Apple silicon | \`brew install --cask $brew_tap/gpui-stack\`, or $(link "GPUI-Stack-$VERSION-macos-aarch64.zip") |
+          | macOS, Intel | \`brew install --cask $brew_tap/gpui-stack\`, or $(link "GPUI-Stack-$VERSION-macos-x86_64.zip") |"
+            unsigned="The macOS app isn't signed by an Apple Developer ID: the first time, click Open Anyway in System Settings › Privacy & Security, or run \`xattr -dr com.apple.quarantine \"/Applications/GPUI Stack.app\"\`. "
+          fi
           cat > notes.md <<NOTES
           ## Download
 
           | System | |
-          | --- | --- |
+          | --- | --- |${mac:+
+          $mac}
           | Linux, x86_64 | $(link "GPUI-Stack-$VERSION-x86_64.AppImage"), or $(link gpui-stack-app-x86_64-unknown-linux-gnu.tar.xz) and $(link gpui-stack-cli-x86_64-unknown-linux-gnu.tar.xz) |
 
-          Every file has a \`.sha256\`, and the Linux ones a build attestation (\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`).
+          ${unsigned}Every file has a \`.sha256\`, and the Linux ones a build attestation (\`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`).
 
           $generated
           NOTES

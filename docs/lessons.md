@@ -82,6 +82,22 @@ that shows the fix.
   registry, matched drawn buttons by label, and a seeded monkey walked differently on replay. Match noted controls
   by id and only to elements drawn this frame; gpui-kit before 0.13 drew menu separators as unnamed menu items, so
   treat a separator as nothing to click.
+- **A small image drawn larger than its pixels picks up a fringe from its atlas neighbour.** GPUI packs images up
+  to 512 px a side into shared textures, edge to edge with no gap, and samples them linearly, so the outer edge
+  blends half a texel of whatever lies beside it, which depends on what was loaded before: screenshots flip
+  between a soft and a sharp edge. Workaround: draw such an image through a copy with its edge pixels repeated
+  once, one texel larger and clipped back to its box; a larger image gets a texture of its own and is drawn as is.
+  Related: <https://github.com/zed-industries/zed/issues/67729>
+- **`stat` of a path on a dead network mount or a pulled drive blocks**, for as long as the system likes. Never look
+  at a remembered path (a recent file, the last folder) on the UI thread: draw the rows as remembered, check the
+  folders on `cx.background_spawn`, and let the answer land only on the screen that asked.
+- **A wheel over a scroll box that has reached its end scrolls the box's parent**, so a long text field inside a
+  scrolling column moves the whole screen. Where the field holds more than it shows, stop the scroll event's
+  propagation in an `on_scroll` around it; a field whose lines all show leaves the wheel to the screen.
+- **A clock in a screenshot changes every approved copy with the hour.** Text that reads the time (a cover's clock,
+  "today at 14:05") returns a fixed value under `test-support`.
+- **Randomness in the UI breaks a seeded walk's replay** (a "surprise me", a shuffled order). Draw from a sequence
+  seeded per window: random when shipped, a fixed seed under `test-support` (splitmix64 is a few lines).
 
 ## Builds and tests
 
@@ -124,6 +140,16 @@ that shows the fix.
 - **rustix's `mknodat` can't make a FIFO on macOS**; tests that need a named pipe call `mkfifo`.
 - **Software Vulkan (lavapipe) grows RSS while drawing** with every image dropped and the app's own accounting flat:
   its atlas pages. Memory benches measure the app without drawing, with drawing as an opt-in run to look at.
+- **A crawler's digest of the data on disk must wait for background workers** a step started: a save that lands
+  after the step's digest on a busy machine is blamed on the next step. Wait (bounded) for them to go idle first.
+- **A monkey that checks undo must close a dialog first**: undo waits while a dialog holds the keyboard, by design,
+  so a step that recorded an edit and left a dialog open looked like a failed undo. Press Esc as a person would.
+- **tract runs single-threaded by default**, leaving a model 3-4 times slower than it need be. Turn on
+  `tract-linalg`'s `multithread-mm` and set one process-wide executor, once, on half the cores, 1 to 4: every model
+  and thread then shares it rather than each starting its own pool.
+- **Cargo unifies features across the whole build**: naming a backend in one crate (flate2's `zlib-rs` for zip, say)
+  switches it for every other user of that crate (png, tiff, usvg). Name the feature that leaves the backend
+  others already chose (`deflate-flate2`), and check `cargo tree -e features -i <crate>` after.
 
 ## Linux, headless and packaging
 
@@ -154,6 +180,11 @@ that shows the fix.
   out keeps its old version in the lock, and a later `--locked` build of the tag fails.
 - **Don't build a release tag with `--locked` from a script** unless the lock on the tag is known current: the
   release PR bumps `Cargo.toml` and the lock together only when the `jsonpath` above is complete.
+- **release-please moves a version, not the date beside it**: a metainfo's `<release date>` stays the last
+  release's. Date it in the same workflow on the release PR's branch (`steps.release.outputs.pr`).
+- **GitHub Actions evaluates a skipped step's `env:`**, so `fromJSON(steps.x.outputs.pr).field` fails a run where
+  the output is empty even though the step never runs. Guard it: `fromJSON(steps.x.outputs.pr || '{}')`.
+- **Before 1.0, release-please bumps a breaking change to 1.0.0** unless `"bump-minor-pre-major": true` is set.
 - **A workflow started by `workflow_dispatch` never fires another's `workflow_run`.** With every workflow started by
   hand, chain them explicitly (`gh workflow run`, an `actions: write` permission) or run the next one by hand with
   the tag as an input.

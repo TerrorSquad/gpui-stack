@@ -111,3 +111,31 @@ fn crawl_every_action(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// No two controls drawn in one frame share an id: the crawler and UI tests find a control by its id, and a second
+/// one with it is unreachable that way (two `?` beside different sections opening the same topic, say). Every route,
+/// and the palette open over the notes.
+#[gpui_kit::test]
+fn control_ids_unique_per_frame(cx: &mut TestAppContext) {
+    let mut drawn = Vec::new();
+    for route in routes() {
+        let d = tempfile::tempdir().unwrap();
+        let (_, wcx) = open_at(cx, d.path(), route);
+        drawn.push((format!("{route:?}"), controls(wcx)));
+    }
+    let d = tempfile::tempdir().unwrap();
+    let (_, wcx) = open_at(cx, d.path(), Screen::Notes);
+    dispatch(wcx, actions::Palette);
+    drawn.push(("the palette".into(), controls(wcx)));
+    let mut found = Vec::new();
+    for (place, list) in drawn {
+        let mut seen = std::collections::BTreeSet::new();
+        for c in list {
+            let id = format!("{:?}", c.id);
+            if !seen.insert(id.clone()) {
+                found.push(format!("{place}: {id}"));
+            }
+        }
+    }
+    assert!(found.is_empty(), "ids drawn twice in one frame:\n{}", found.join("\n"));
+}

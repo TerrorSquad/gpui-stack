@@ -12,6 +12,8 @@ feature (`notes`) showing the pattern to copy for your own domain.
 tests: its QA tools, screenshot tests, release kit and the lessons in [`docs/lessons.md`](docs/lessons.md), without
 its domain.
 
+Synced from Mezzotint 3efe869b on 2026-12-12.
+
 ## Quick start
 
 Click **Use this template** on GitHub (or the same from a terminal, below), then follow [`SETUP.md`](SETUP.md): one
