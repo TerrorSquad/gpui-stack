@@ -22,7 +22,7 @@ fn release_yml_generated() {
 }
 
 /// The cask's address, per architecture, is a zip tools/macos-release.sh makes and uploads, and the binaries it links
-/// are the two the script puts in the bundle. CI builds no macOS.
+/// are the two the script puts in the bundle. Only Release extras builds macOS, through the script.
 #[test]
 fn cask_names_release_files() {
     let cask = repo_file("packaging/homebrew/gpui-stack.rb.in");
@@ -48,11 +48,10 @@ fn cask_names_release_files() {
             "{arch}"
         );
     }
-    for ci in [
-        ".github/workflows/ci.yml",
-        ".github/workflows/release.yml",
-        ".github/workflows/release-extras.yml",
-    ] {
+    // the one macOS runner: Release extras' macos job, running the same script with the tap's deploy key
+    assert!(extras.contains("runs-on: macos-15") && extras.contains("run: tools/macos-release.sh \"$TAG\""));
+    assert!(extras.contains("TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}") && mac.contains("TAP_DEPLOY_KEY"));
+    for ci in [".github/workflows/ci.yml", ".github/workflows/release.yml"] {
         let yml = repo_file(ci);
         assert!(
             !yml.contains("apple-darwin") && !yml.contains("macos-latest"),
