@@ -11,8 +11,9 @@ extern crate gpui_kit as gpui;
 
 use gpui_kit::assets::IconName;
 use gpui_kit::component::kbd::Kbd;
+use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::{
-    Action, App, Global, KeyBinding, KeyBindingContextPredicate, KeyContext, Keystroke, Menu, MenuItem,
+    Action, App, FocusHandle, Global, KeyBinding, KeyBindingContextPredicate, KeyContext, Keystroke, Menu, MenuItem,
     OperatingSystem, Unbind, Window, actions,
 };
 use std::collections::BTreeMap;
@@ -30,7 +31,10 @@ actions!(
         Back,
         ZoomIn,
         ZoomOut,
-        ZoomReset
+        ZoomReset,
+        AppMenu,
+        TakeTour,
+        ShowTips
     ]
 );
 actions!(notes, [NewNote, DeleteNote, FocusSearch]);
@@ -130,6 +134,12 @@ table! {
         "Help", "Opens the guide on the website, in your browser.";
     "app.palette" => Palette, App, ["secondary-k", "secondary-shift-p"], None, EVERYWHERE,
         "Command palette", "Finds and runs any action by name.";
+    "app.menu" => AppMenu, App, ["f10"], Some(IconName::Menu), EVERYWHERE,
+        "Menu", "Opens the menu of every command, with its keys (macOS has its menu bar instead).";
+    "app.tour" => TakeTour, App, [], None, EVERYWHERE,
+        "Take the tour", "Shows where things are, one control at a time.";
+    "app.show_tips" => ShowTips, App, [], None, &[ScreenKind::Settings],
+        "Show tips again", "Shows each screen's first-time tip again the next time you open it.";
     "app.back" => Back, App, ["escape"], None, &[ScreenKind::Settings],
         "Back", "Closes the palette, or goes back to your notes.";
     "notes.new" => NewNote, Notes, ["secondary-n"], Some(IconName::Plus), &[ScreenKind::Notes],
@@ -162,8 +172,34 @@ pub const MENU_BAR: &[(&str, &[&str])] = &[
         "View",
         &["app.palette", "-", "app.zoom_in", "app.zoom_out", "app.zoom_reset"],
     ),
-    ("Help", &["app.help"]),
+    ("Help", &["app.help", "app.tour"]),
 ];
+
+/// A popup menu of registry ids (`"-"` a separator): each row runs its action on `target`, shows its keys, and is
+/// greyed when `enabled` says nothing handles it now. A separator at an end or beside another goes. The rows are noted
+/// for the QA registry.
+#[must_use]
+pub fn menu(menu: PopupMenu, ids: &[&str], target: &FocusHandle, enabled: impl Fn(&str) -> bool) -> PopupMenu {
+    let mut rows: Vec<Option<&'static ActionDef>> = Vec::new();
+    for id in ids {
+        match find(id) {
+            Some(d) => rows.push(Some(d)),
+            None if rows.last().is_some_and(Option::is_some) => rows.push(None),
+            None => {}
+        }
+    }
+    if rows.last().is_some_and(Option::is_none) {
+        rows.pop();
+    }
+    rows.into_iter()
+        .fold(menu.action_context(target.clone()), |m, row| match row {
+            Some(d) => {
+                crate::qa::note_menu(d.id, d.label);
+                m.menu_with_disabled(d.label, (d.make)(), !enabled(d.id))
+            }
+            None => m.separator(),
+        })
+}
 
 #[must_use]
 pub fn find(id: &str) -> Option<&'static ActionDef> {
@@ -320,6 +356,12 @@ pub fn keys_now(def: &ActionDef, window: &Window) -> String {
 #[must_use]
 pub fn keys_for(id: &str, window: &Window) -> String {
     find(id).map_or_else(String::new, |d| keys_now(d, window))
+}
+
+/// `fill_keys` for plain text (a hint, the welcome, a tour step): the keys as the platform writes them, no backticks.
+#[must_use]
+pub fn fill_keys_plain(text: &str, keys_of: impl Fn(&str) -> String) -> String {
+    fill_keys(text, keys_of).replace('`', "")
 }
 
 /// `text` with each `{key:<id>}` replaced by the keys bound to that action now, in backticks: Text in the app

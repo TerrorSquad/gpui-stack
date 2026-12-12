@@ -12,3 +12,7 @@ keys = 1 # the search key; typing doesn't count
 [change-the-theme]
 clicks = 2 # Settings, then the theme
 keys = 0
+
+[take-the-tour]
+clicks = 1 # the welcome's Take the tour
+keys = 6 # Enter on each step (five, and the ☰ menu's on Linux); the last one ends it

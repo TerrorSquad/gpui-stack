@@ -222,6 +222,14 @@ fn screenshots() {
         next_id: 2,
     };
     notes.save(d.path()).unwrap();
+    // past the first run: the welcome and the hint have their own shots below
+    gpui_stack_app::prefs::Prefs {
+        welcomed: true,
+        hints_seen: vec!["notes".into()],
+        ..Default::default()
+    }
+    .save(d.path())
+    .unwrap();
     let data = d.path().to_string_lossy().to_string();
     let env: Env = Arc::new(move |k: &str| (k == "GPUI_STACK_DATA_DIR").then(|| data.clone()));
     let Some(mut shot) = Shot::start(&env) else { return };
@@ -235,4 +243,25 @@ fn screenshots() {
         app.open_palette(window, cx);
     });
     shot.twins("palette");
+    // the first run: the welcome, then the notes' hint, the tour's first step and the ☰ menu
+    shot.act(|app, window, cx| {
+        app.go(Screen::Notes, window, cx);
+        app.prefs.welcomed = false;
+    });
+    shot.twins("welcome");
+    shot.act(|app, _, _| {
+        app.prefs.welcomed = true;
+        app.prefs.hints_seen.clear();
+    });
+    shot.twins("hint");
+    shot.act(|app, window, cx| {
+        app.prefs.hints_seen = vec!["notes".into()];
+        app.start_tour(window, cx);
+    });
+    shot.twins("tour");
+    shot.act(gpui_stack_app::app::GpuiStackApp::end_tour);
+    if gpui_stack_app::app_menu::shown() {
+        shot.act(gpui_stack_app::app::GpuiStackApp::toggle_app_menu);
+        shot.twins("menu");
+    }
 }

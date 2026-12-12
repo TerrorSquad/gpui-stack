@@ -150,6 +150,10 @@ that shows the fix.
 - **Cargo unifies features across the whole build**: naming a backend in one crate (flate2's `zlib-rs` for zip, say)
   switches it for every other user of that crate (png, tiff, usvg). Name the feature that leaves the backend
   others already chose (`deflate-flate2`), and check `cargo tree -e features -i <crate>` after.
+- **Bind the keys once per test, not once per window.** `cx.bind_keys` adds every binding again, and a test that
+  opens a window per control (the crawler) grew a keymap every tooltip, palette row and key list searches: the
+  crawler went quadratic and past nextest's 5 minutes. Also close each window after use (`window.remove_window()`):
+  a theme change redraws every window still open.
 
 ## Linux, headless and packaging
 

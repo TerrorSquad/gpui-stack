@@ -5,7 +5,7 @@ use crate::actions::{self, Group};
 use crate::app::{GpuiStackApp, Screen, SettingsPage};
 use crate::chrome;
 use crate::look::{Accent, TextSize, ThemePref};
-use gpui_kit::component::{ActiveTheme as _, Sizable as _};
+use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _};
 use gpui_kit::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div, rems,
@@ -33,7 +33,7 @@ pub fn render(app: &GpuiStackApp, page: SettingsPage, window: &Window, cx: &mut 
     let body = match page {
         SettingsPage::Appearance => appearance(app, cx),
         SettingsPage::Keys => keys(window, cx),
-        SettingsPage::About => about(cx),
+        SettingsPage::About => about(app, cx),
     };
     div()
         .flex()
@@ -146,7 +146,7 @@ fn keys(window: &Window, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn about(cx: &App) -> AnyElement {
+fn about(app: &GpuiStackApp, cx: &App) -> AnyElement {
     let theme = cx.theme();
     let check = if update::ENABLED {
         "Checks for a newer version once a day, when turned on."
@@ -173,6 +173,16 @@ fn about(cx: &App) -> AnyElement {
                     .on_click(|_, _, cx| {
                         crate::site::open(&format!("whats-new#{}", env!("CARGO_PKG_VERSION")), cx);
                     }),
+            ),
+        )
+        // the tips: greyed while none is put away
+        .child(
+            div().pt_2().flex().child(
+                chrome::button("about-show-tips", "Show tips again", crate::qa::Kind::Button)
+                    .on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ShowTips), cx))
+                    .outline()
+                    .small()
+                    .disabled(app.prefs.hints_seen.is_empty()),
             ),
         )
         .into_any_element()

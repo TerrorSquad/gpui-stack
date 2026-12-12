@@ -5,5 +5,5 @@
 pub mod controls;
 
 #[cfg(feature = "test-support")]
-pub use controls::{Control, noted};
-pub use controls::{Kind, begin_frame, note, screen_name};
+pub use controls::{Control, noted, noted_menu};
+pub use controls::{Kind, begin_frame, begin_menu, note, note_menu, screen_name};

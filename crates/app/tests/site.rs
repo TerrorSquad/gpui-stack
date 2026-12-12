@@ -127,6 +127,7 @@ fn updated_card_once_after_an_update(cx: &mut TestAppContext) {
     let d = tempfile::tempdir().unwrap();
     let old = Prefs {
         last_version: Some("0.0.1".into()),
+        welcomed: true,
         ..Prefs::default()
     };
     old.save(d.path()).unwrap();

@@ -13,11 +13,20 @@ pub fn env(data: &Path) -> Env {
     Arc::new(move |k: &str| (k == "GPUI_STACK_DATA_DIR").then(|| data.clone()))
 }
 
+struct Bound;
+
+impl gpui_kit::Global for Bound {}
+
 /// The app in a test window, its keys bound as `main` binds them.
 pub fn start<'a>(cx: &'a mut TestAppContext, data: &Path) -> (Entity<GpuiStackApp>, &'a mut VisualTestContext) {
+    // once per test: each call adds every binding again, and a keymap grown by every window a test opens makes each
+    // key lookup (tooltips, the palette, Settings' Keys) slower, so a test opening a window per control grew quadratic
     cx.update(|cx| {
-        gpui_kit::init(cx);
-        gpui_stack_app::app::bind_keys(cx);
+        if !cx.has_global::<Bound>() {
+            gpui_kit::init(cx);
+            gpui_stack_app::app::bind_keys(cx);
+            cx.set_global(Bound);
+        }
     });
     let env = env(data);
     // inside gpui-kit's Root, as `main` opens it (Root moves focus on Tab and hosts overlays)

@@ -33,7 +33,8 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
   check's pure parts, off by `ENABLED`).
 - `crates/app`: the window. `app.rs` (the root view, `apply_edit`, the palette overlay, the screens),
   `actions.rs` (the registry), `chrome.rs` (shared controls), `look.rs` + `look/contrast.rs` + `assets/theme.json`,
-  `settings.rs` (Settings: Appearance, Keys, About), `site.rs` (the one opener of the website's guide and What's
+  `settings.rs` (Settings: Appearance, Keys, About), `showme.rs` (anchors and the ring), `welcome.rs`, `hints.rs`,
+  `tours.rs` + `tour_view.rs` and `app_menu.rs` (the first run and the Linux ☰ menu; ADR 0008), `site.rs` (the one opener of the website's guide and What's
   new: `PREFIX`, `GUIDE`), `palette.rs` (ranking), `prefs.rs`,
   `undo.rs`, `install.rs`, `assets.rs`, `qa/` (the control registry), `main.rs` (flags, hand-off, run).
 - `crates/cli`: `gpui-stack-cli` over the core.
@@ -82,6 +83,9 @@ gpui-stack template. The example domain is notes; replace it with yours and keep
   there. GPUI tests: `#[gpui_kit::test] fn t(cx: &mut TestAppContext)`; never `use gpui_kit::*` in a test module.
   A test over 20 s alone joins the slow set (`.config/nextest.toml`). Test seams sit behind features only
   dev-dependencies turn on, each with a `*_test_only` test.
+- **The first run** (ADR 0008): Show me's ring is the one highlight; a hint or tour step names a `showme::anchor`
+  that is drawn (`anchors_are_drawn`); a tour saves nothing and ends where it began; the ☰ menu (Linux only) is
+  built from `actions::MENU_BAR`, so a command joins that once and reaches both systems.
 - `unsafe` is forbidden. Platform calls only through safe bindings; a feature with none is left out on that system.
 - An arriving link or later launch never changes data by itself. The update check stays off until
   `update::ENABLED` is set and given a fetch; it never downloads anything.
